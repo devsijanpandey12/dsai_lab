@@ -1,0 +1,27 @@
+*** Creating network
+*** Adding controller
+*** Adding hosts:
+h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 
+*** Adding switches:
+s1 s2 s3 
+*** Adding links:
+(100.00Mbit) (100.00Mbit) (h1, s2) (100.00Mbit) (100.00Mbit) (h2, s2) (100.00Mbit) (100.00Mbit) (h3, s2) (100.00Mbit) (100.00Mbit) (h4, s2) (100.00Mbit) (100.00Mbit) (h5, s2) (100.00Mbit) (100.00Mbit) (h6, s2) (100.00Mbit) (100.00Mbit) (h7, s2) (100.00Mbit) (100.00Mbit) (h8, s3) (100.00Mbit) (100.00Mbit) (h9, s3) (100.00Mbit) (100.00Mbit) (h10, s3) (100.00Mbit) (100.00Mbit) (h11, s3) (100.00Mbit) (100.00Mbit) (h12, s3) (100.00Mbit) (100.00Mbit) (s1, s2) (100.00Mbit) (100.00Mbit) (s1, s3) 
+*** Configuring hosts
+h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 
+*** Starting controller
+c0 
+*** Starting 3 switches
+s1 s2 s3 ...(100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) (100.00Mbit) 
+*** Waiting for switches to connect
+s1 s2 s3 
+*** Stopping 1 controllers
+c0 
+*** Stopping 14 links
+..............
+*** Stopping 3 switches
+s1 s2 s3 
+*** Stopping 12 hosts
+h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 
+*** Done
+completed in 72.169 seconds
+*** EXP-01 episode complete (poll=5s, duration=60.1s, flood=20.0-45.1s)

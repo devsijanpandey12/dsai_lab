@@ -1,0 +1,34 @@
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:13: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key: dsa.DSAPublicKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:14: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key_cls = dsa.DSAPublicKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:67: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key: dsa.DSAPrivateKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:68: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key_cls = dsa.DSAPrivateKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:13: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key: dsa.DSAPublicKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:14: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key_cls = dsa.DSAPublicKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:67: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key: dsa.DSAPrivateKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/dns/dnssecalgs/dsa.py:68: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  key_cls = dsa.DSAPrivateKey
+/home/sdn/sdn_venv/lib/python3.10/site-packages/os_ken/lib/hub.py:160: EventletDeprecationWarning: 
+Eventlet is deprecated. It is currently being maintained in bugfix mode, and
+we strongly recommend against using it for new projects.
+
+If you are already using Eventlet, we recommend migrating to a different
+framework.  For more detail see
+https://eventlet.readthedocs.io/en/latest/asyncio/migration.html
+
+  import eventlet
+1 RLock(s) were not greened, to fix this error make sure you run eventlet.monkey_patch() before importing any other modules.
+loading app /home/sdn/sdn_work/src/sdn/exp01_polling_controller.py
+loading app os_ken.controller.ofp_handler
+instantiating app /home/sdn/sdn_work/src/sdn/exp01_polling_controller.py of Exp01PollingController
+EXP-01 Controller ready | poll_interval=1.0s | csv=/home/sdn/sdn_work/results/exp01/telemetry_poll_1s.csv
+instantiating app os_ken.controller.ofp_handler of OFPHandler
+Switch s1 registered (total=1)
+Switch s3 registered (total=2)
+Switch s2 registered (total=3)

@@ -1,0 +1,74 @@
+=== Running EXP-02: Stage-1 OpenFlow-Native IDS Competitor Benchmark (InSDN) (seed=42) ===
+Loaded clean InSDN: 201,249 rows (raw=343,889, dpi_dropped=209, nan_inf_dropped=0, dup_dropped=142431)
+
+--- [1/4] Training LightGBM ---
+/home/sdn/sdn_venv/lib/python3.10/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  LightGBM Test Macro-F1=0.9992 | TPR=0.9990 | FPR=0.0002 | p50=0.0347 ms
+
+--- [2/4] Training XGBoost ---
+  XGBoost  Test Macro-F1=0.9980 | TPR=0.9981 | FPR=0.0012 | p50=0.1743 ms
+
+--- [3/4] Training Random Forest ---
+  RF       Test Macro-F1=0.9991 | TPR=0.9992 | FPR=0.0006 | p50=5.1580 ms
+
+--- [4/4] Training Compact 1D-CNN (PyTorch CPU) ---
+  [1D-CNN] Epoch 01/25 | tr_loss=0.3917 | val_loss=0.3249 | val_macro_f1=0.8451 | val_fpr=0.0990
+  [1D-CNN] Epoch 02/25 | tr_loss=0.2770 | val_loss=0.2589 | val_macro_f1=0.9125 | val_fpr=0.1316
+  [1D-CNN] Epoch 03/25 | tr_loss=0.2638 | val_loss=0.2941 | val_macro_f1=0.8732 | val_fpr=0.0708
+  [1D-CNN] Epoch 04/25 | tr_loss=0.2555 | val_loss=0.2605 | val_macro_f1=0.9034 | val_fpr=0.1004
+  [1D-CNN] Epoch 05/25 | tr_loss=0.2508 | val_loss=0.2474 | val_macro_f1=0.9001 | val_fpr=0.0890
+  [1D-CNN] Epoch 06/25 | tr_loss=0.2432 | val_loss=0.4969 | val_macro_f1=0.5227 | val_fpr=0.0015
+  [1D-CNN] Epoch 07/25 | tr_loss=0.2386 | val_loss=0.2374 | val_macro_f1=0.9065 | val_fpr=0.0908
+  [1D-CNN] Epoch 08/25 | tr_loss=0.2361 | val_loss=0.2366 | val_macro_f1=0.9047 | val_fpr=0.0828
+  [1D-CNN] Epoch 09/25 | tr_loss=0.2314 | val_loss=0.2343 | val_macro_f1=0.9038 | val_fpr=0.0829
+  [1D-CNN] Epoch 10/25 | tr_loss=0.2282 | val_loss=0.2603 | val_macro_f1=0.8795 | val_fpr=0.0725
+  [1D-CNN] Epoch 11/25 | tr_loss=0.2294 | val_loss=0.2203 | val_macro_f1=0.9062 | val_fpr=0.0835
+  [1D-CNN] Epoch 12/25 | tr_loss=0.2227 | val_loss=0.2129 | val_macro_f1=0.9097 | val_fpr=0.0774
+  [1D-CNN] Epoch 13/25 | tr_loss=0.2207 | val_loss=0.2265 | val_macro_f1=0.9038 | val_fpr=0.0781
+  [1D-CNN] Epoch 14/25 | tr_loss=0.2210 | val_loss=0.2446 | val_macro_f1=0.8943 | val_fpr=0.0705
+  [1D-CNN] Epoch 15/25 | tr_loss=0.2196 | val_loss=0.2067 | val_macro_f1=0.9162 | val_fpr=0.0881
+  [1D-CNN] Epoch 16/25 | tr_loss=0.2138 | val_loss=0.2275 | val_macro_f1=0.8933 | val_fpr=0.0556
+  [1D-CNN] Epoch 17/25 | tr_loss=0.2140 | val_loss=0.2170 | val_macro_f1=0.9110 | val_fpr=0.0620
+  [1D-CNN] Epoch 18/25 | tr_loss=0.2142 | val_loss=0.1990 | val_macro_f1=0.9198 | val_fpr=0.0886
+  [1D-CNN] Epoch 19/25 | tr_loss=0.2076 | val_loss=0.2041 | val_macro_f1=0.9206 | val_fpr=0.0734
+  [1D-CNN] Epoch 20/25 | tr_loss=0.2103 | val_loss=0.1982 | val_macro_f1=0.9355 | val_fpr=0.1219
+  [1D-CNN] Epoch 21/25 | tr_loss=0.2071 | val_loss=0.2037 | val_macro_f1=0.9216 | val_fpr=0.0932
+  [1D-CNN] Epoch 22/25 | tr_loss=0.2029 | val_loss=0.4322 | val_macro_f1=0.6336 | val_fpr=0.0006
+  [1D-CNN] Epoch 23/25 | tr_loss=0.2060 | val_loss=0.2115 | val_macro_f1=0.9088 | val_fpr=0.0667
+  [1D-CNN] Epoch 24/25 | tr_loss=0.2016 | val_loss=0.2008 | val_macro_f1=0.9072 | val_fpr=0.0582
+  [1D-CNN] Epoch 25/25 | tr_loss=0.2016 | val_loss=0.2065 | val_macro_f1=0.9114 | val_fpr=0.0597
+  [1D-CNN] Early stopping triggered at epoch 25
+  1D-CNN   Test Macro-F1=0.9357 | TPR=0.9751 | FPR=0.1187 | p50=0.0827 ms
+
+--- Running 5-Fold Stratified CV Stability Check (LightGBM, XGBoost, RF) ---
+  Fold 1/5 complete
+  Fold 2/5 complete
+  Fold 3/5 complete
+  Fold 4/5 complete
+  Fold 5/5 complete
+
+--- Generating 300-DPI Publication Figures ---
+
+=== EXP-02 COMPLETE — HELD-OUT TEST SUMMARY ===
+         model  macro_f1  recall_tpr      fpr  roc_auc   pr_auc   p50_ms   p95_ms  train_time_s
+      LightGBM  0.999157    0.999032 0.000210 0.999990 0.999995 0.034700 0.197493      1.606639
+       XGBoost  0.998046    0.998064 0.001155 0.999977 0.999989 0.174254 0.430366      1.786420
+ Random Forest  0.999118    0.999177 0.000630 0.999988 0.999995 5.158016 7.582599      8.854983
+Compact 1D-CNN  0.935740    0.975074 0.118715 0.977704 0.987525 0.082706 0.212038     44.796624
+
+=== 5-FOLD CV SUMMARY (MEAN ± STD) ===
+               macro_f1           recall_tpr                 fpr             roc_auc          
+                   mean       std       mean       std      mean       std      mean       std
+model                                                                                         
+LightGBM       0.998825  0.000244   0.998973  0.000268  0.000990  0.000453  0.999985  0.000005
+Random Forest  0.998661  0.000282   0.998994  0.000368  0.001485  0.000524  0.999986  0.000004
+XGBoost        0.997471  0.000655   0.997760  0.000570  0.002069  0.000765  0.999972  0.000003
+
+=== PER-ATTACK RECALL (TEST SET) ===
+attack_class         BFA    BOTNET      DDoS       DoS     Probe
+model                                                           
+Compact 1D-CNN  0.995122  0.791667  0.750000  0.934790  0.996506
+LightGBM        1.000000  1.000000  1.000000  0.999676  0.998716
+Random Forest   1.000000  1.000000  0.995614  0.999515  0.999073
+XGBoost         1.000000  1.000000  0.991228  0.999838  0.997362

@@ -1,0 +1,30 @@
+# EXP-01: Static Polling Overhead Baseline (Mininet + OVS + os-ken)
+# Locked configuration for Stage 4 empirical controller overhead validation (Slide 6 / RQ1)
+
+experiment_id: EXP-01
+title: "Static OpenFlow 1.3 Polling Overhead Baseline (5s vs 2s vs 1s)"
+seed: 42
+
+topology:
+  type: "3-switch tree (presentation.pdf Slide 17)"
+  switches: ["s1", "s2", "s3"]
+  legit_hosts: ["h1", "h2", "h3", "h4", "h5", "h6"]
+  server_host: "h7"
+  attacker_hosts: ["h8", "h9", "h10", "h11", "h12"]
+  link_bandwidth_mbps: 100
+  openflow_protocol: "OpenFlow13"
+  tcam_capacity_reference: 1000
+
+conditions:
+  poll_intervals_sec: [5, 2, 1]
+  episode_duration_sec: 60
+  benign_phase_sec: [0, 20]
+  flood_phase_sec: [20, 45]
+  recovery_phase_sec: [45, 60]
+  flood_command_interval_us: 10000  # 100 pkt/s controlled spoofed SYN flood (~300 Packet-In/s across 3 switches, ~1,500 TCAM flows; VM-safe)
+
+hypothesis:
+  rationale: >
+    Static 1 s FlowStats polling will exhibit measurably higher controller CPU utilization and
+    southbound FlowStats message overhead during both calm and flood periods than 5 s polling,
+    while 5 s polling delays visibility of flood onset — empirically motivating adaptive RL polling.

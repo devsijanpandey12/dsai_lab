@@ -1,0 +1,11 @@
+{
+  "poll_interval_sec": 2,
+  "flood_interval_us": 10000,
+  "episode_start_unix": 1797484533.221746,
+  "flood_start_unix": 1797484553.243415,
+  "flood_end_unix": 1797484578.2795477,
+  "episode_end_unix": 1797484593.29527,
+  "flood_start_rel": 20.022,
+  "flood_end_rel": 45.058,
+  "episode_duration_sec": 60.074
+}

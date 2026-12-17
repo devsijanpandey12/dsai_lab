@@ -1,0 +1,22 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+sdn_venv/
+.ipynb_checkpoints/
+
+# Raw Datasets (large upstream CSVs/ZIPs — downloaded reproducibly, not tracked in Git)
+data/
+*.zip
+
+# Private personal study notes (kept local-only; formal report is tracked)
+intern_progress/study_and_dev_notes.md
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp

@@ -1,0 +1,100 @@
+{
+  "files": {
+    "Normal_data.csv": {
+      "rows": 68424,
+      "cols": 84,
+      "raw_labels": {
+        "Normal": 68424
+      }
+    },
+    "OVS.csv": {
+      "rows": 138722,
+      "cols": 84,
+      "raw_labels": {
+        "DoS": 52471,
+        "DDoS ": 48413,
+        "Probe": 36372,
+        "BFA": 1110,
+        "Web-Attack": 192,
+        "BOTNET": 164
+      }
+    },
+    "metasploitable-2.csv": {
+      "rows": 136743,
+      "cols": 84,
+      "raw_labels": {
+        "DDoS": 73529,
+        "Probe": 61757,
+        "DoS": 1145,
+        "BFA": 295,
+        "U2R": 17
+      }
+    }
+  },
+  "raw_total_rows": 343889,
+  "stripped_label_counts": {
+    "DDoS": 121942,
+    "Probe": 98129,
+    "Normal": 68424,
+    "DoS": 53616,
+    "BFA": 1405,
+    "Web-Attack": 192,
+    "BOTNET": 164,
+    "U2R": 17
+  },
+  "excluded_dpi_labels": [
+    "U2R",
+    "Web-Attack"
+  ],
+  "dpi_rows_dropped": 209,
+  "nan_inf_rows_dropped": 0,
+  "exact_duplicate_rows_dropped": 142431,
+  "clean_total_rows": 201249,
+  "clean_label_counts": {
+    "Probe": 93490,
+    "Normal": 63509,
+    "DoS": 41195,
+    "DDoS": 1520,
+    "BFA": 1371,
+    "BOTNET": 164
+  },
+  "binary_counts": {
+    "Normal (0)": 63509,
+    "Attack (1)": 137740
+  },
+  "openflow_features": [
+    "Dst Port",
+    "Protocol",
+    "Flow Duration",
+    "Tot Fwd Pkts",
+    "Tot Bwd Pkts",
+    "TotLen Fwd Pkts",
+    "TotLen Bwd Pkts",
+    "Flow Byts/s",
+    "Flow Pkts/s",
+    "Fwd Pkts/s",
+    "Bwd Pkts/s",
+    "Pkt Size Avg"
+  ],
+  "split_sizes": {
+    "train": 140874,
+    "val": 30187,
+    "test": 30188
+  },
+  "test_attack_class_counts": {
+    "Probe": 14024,
+    "Normal": 9527,
+    "DoS": 6180,
+    "DDoS": 228,
+    "BFA": 205,
+    "BOTNET": 24
+  },
+  "runtime_env": {
+    "python": "3.10.12",
+    "os": "Linux-5.15.0-208-generic-x86_64-with-glibc2.35",
+    "cpu_count": 4,
+    "lightgbm": "4.7.0",
+    "xgboost": "3.2.0",
+    "torch": "2.14.1+cpu"
+  }
+}

@@ -1,0 +1,38 @@
+*** Creating network
+*** Adding controller
+*** Adding hosts:
+h1 h2 h3 
+*** Adding switches:
+s1 
+*** Adding links:
+(h1, s1) (h2, s1) (h3, s1) 
+*** Configuring hosts
+h1 h2 h3 
+*** Starting controller
+c0 
+*** Starting 1 switches
+s1 ...
+*** Starting CLI:
+mininet> *** Ping: testing ping reachability
+h1 -> h2 h3 
+h2 -> h1 h3 
+h3 -> h1 h2 
+*** Results: 0% dropped (6/6 received)
+mininet> OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=0.045s, table=0, n_packets=2, n_bytes=196, idle_timeout=30, priority=200,in_port=2,dl_src=f6:c8:4e:29:e0:96,dl_dst=ee:1e:a2:de:7d:10 actions=output:1
+ cookie=0x0, duration=0.042s, table=0, n_packets=1, n_bytes=98, idle_timeout=30, priority=200,in_port=1,dl_src=ee:1e:a2:de:7d:10,dl_dst=f6:c8:4e:29:e0:96 actions=output:2
+ cookie=0x0, duration=0.033s, table=0, n_packets=2, n_bytes=196, idle_timeout=30, priority=200,in_port=3,dl_src=16:71:ea:17:9e:78,dl_dst=ee:1e:a2:de:7d:10 actions=output:1
+ cookie=0x0, duration=0.032s, table=0, n_packets=1, n_bytes=98, idle_timeout=30, priority=200,in_port=1,dl_src=ee:1e:a2:de:7d:10,dl_dst=16:71:ea:17:9e:78 actions=output:3
+ cookie=0x0, duration=0.021s, table=0, n_packets=1, n_bytes=98, idle_timeout=30, priority=200,in_port=3,dl_src=16:71:ea:17:9e:78,dl_dst=f6:c8:4e:29:e0:96 actions=output:2
+ cookie=0x0, duration=0.019s, table=0, n_packets=0, n_bytes=0, idle_timeout=30, priority=200,in_port=2,dl_src=f6:c8:4e:29:e0:96,dl_dst=16:71:ea:17:9e:78 actions=output:3
+ cookie=0x0, duration=0.052s, table=0, n_packets=10, n_bytes=632, priority=0 actions=CONTROLLER:65535
+mininet> *** Stopping 1 controllers
+c0 
+*** Stopping 3 links
+...
+*** Stopping 1 switches
+s1 
+*** Stopping 3 hosts
+h1 h2 h3 
+*** Done
+completed in 0.692 seconds
