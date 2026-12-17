@@ -552,54 +552,138 @@
       <!-- SLIDE 3: EXP-01 DESIGN & HYPOTHESIS -->
       <!-- ================================================================ -->
       <section class="slide" data-title="EXP-01 Design"
-        data-notes="EXP-01 tests our core systems premise from Slide 6 on real live switches before adding ML or RL. Notice the authentic OpenFlow debugging catch we resolved: our initial Priority 150 ARP rule lacked eth_type=0x0806 and shadowed IPv4 flood packets — scoping it strictly to ARP produced authentic 385 Packet-In/s and 1,150-1,495 TCAM flows.">
+        data-notes="EXP-01 tests our core systems premise on live switches before adding ML or RL. On the left is our 3-switch, 12-host topology; below it is the synchronized 60-second episode (benign, controlled SYN flood, recovery). We ran it independently at 5s, 2s, and 1s static polling. Notice the authentic OpenFlow debugging catch at the bottom: scoping Priority 150 strictly to ARP (eth_type=0x0806) stopped hardware shadowing and produced authentic 1,150-1,495 TCAM rules.">
         <div class="rail">
           <div class="rail-num">03</div>
           <div class="rail-sec">EXP-01 · Design</div>
           <div class="rail-dot"></div>
         </div>
-        <div class="body">
+        <div class="body" style="gap:14px;">
           <div>
             <div class="eyebrow">EXP-01 · Live Static Polling Overhead Baseline (Mininet + OVS + os-ken)</div>
             <h2>Experimental Design: Proving the Static Polling Bottleneck Live</h2>
           </div>
 
-          <div class="grid-2" style="flex:1; min-height:0;">
-            <div class="card indigo-top">
-              <div class="card-title">Topology &amp; Synchronized 60 s Episode</div>
-              <ul class="clean">
-                <li><strong>Slide 17 Tree Topology:</strong> Core <code>s1</code> connected to Edge <code>s2</code> (legitimate users <code>h1–h6</code> + server <code>h7</code>) and Edge <code>s3</code> (attacker bots <code>h8–h12</code>), <code>100 Mbps</code> TC links.</li>
-                <li><strong>5-Tuple Forwarding:</strong> IPv4 TCP/UDP flows install <code>Priority 200</code> rules (<code>idle_timeout=15 s</code>); ARP strictly scoped to <code>Priority 150</code> (<code>eth_type=0x0806</code>).</li>
-                <li><strong>Phase 1 (0–20 s Benign):</strong> Continuous <code>iperf3</code> TCP stream <code>h1 → h7</code> measuring legitimate Goodput (Mbps) every second.</li>
-                <li><strong>Phase 2 (20–45 s Flood):</strong> Controlled spoofed SYN flood from <code>h8</code> (<code>hping3 -S -p 80 -i u10000 --rand-source</code>, 100 pkt/s → ~385 Packet-In/s across 3 switches).</li>
-                <li><strong>Phase 3 (45–60 s Recovery):</strong> Flood stops; observe TCAM expiration and CPU cooldown.</li>
-              </ul>
+          <!-- Top Visual Row: Clean SVG Topology + Compact Locked Specs -->
+          <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; flex:1; min-height:0;">
+            <!-- Left: Visual 3-Switch Tree Topology -->
+            <div class="card indigo-top" style="display:flex; flex-direction:column; justify-content:space-between; padding:14px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">3-Switch / 12-Host Topology (100 Mbps Links)</div>
+                <span class="badge indigo">OpenFlow 1.3</span>
+              </div>
+              <svg viewBox="0 0 600 218" style="width:100%; height:205px; display:block;" aria-label="3-Switch 12-Host Tree Topology">
+                <!-- Controller to Core -->
+                <line x1="300" y1="34" x2="300" y2="62" stroke="#BD7314" stroke-width="2" stroke-dasharray="4 3" />
+                <!-- Core to Edges -->
+                <line x1="274" y1="88" x2="155" y2="128" stroke="#1B315E" stroke-width="2.4" />
+                <line x1="326" y1="88" x2="445" y2="128" stroke="#1B315E" stroke-width="2.4" />
+                <!-- Edge s2 to hosts -->
+                <line x1="125" y1="154" x2="80" y2="180" stroke="#25684C" stroke-width="2" />
+                <line x1="175" y1="154" x2="215" y2="180" stroke="#25684C" stroke-width="2" />
+                <!-- Edge s3 to bots -->
+                <line x1="445" y1="154" x2="445" y2="180" stroke="#B8332A" stroke-width="2" />
+
+                <!-- Controller Node -->
+                <rect x="200" y="4" width="200" height="30" rx="6" fill="#FBF2E3" stroke="#BD7314" stroke-width="1.6" />
+                <text x="300" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#BD7314">os-ken 3.1.1 Controller</text>
+                <text x="394" y="52" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7B8391">FlowStats Poll (5s / 2s / 1s)</text>
+
+                <!-- Core Switch s1 -->
+                <rect x="236" y="62" width="128" height="32" rx="6" fill="#1B315E" />
+                <text x="300" y="82" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Core Switch s1</text>
+
+                <!-- Edge Switch s2 -->
+                <rect x="86" y="122" width="136" height="32" rx="6" fill="#E9F4EE" stroke="#25684C" stroke-width="1.8" />
+                <text x="154" y="142" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="700" fill="#25684C">Edge Switch s2</text>
+
+                <!-- Edge Switch s3 -->
+                <rect x="378" y="122" width="136" height="32" rx="6" fill="#FBECEB" stroke="#B8332A" stroke-width="1.8" />
+                <text x="446" y="142" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="700" fill="#B8332A">Edge Switch s3</text>
+
+                <!-- Legitimate Hosts -->
+                <rect x="16" y="178" width="130" height="34" rx="5" fill="#FFFFFF" stroke="#25684C" stroke-width="1.4" />
+                <text x="81" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#25684C">Users h1 – h6</text>
+                <text x="81" y="206" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" fill="#4C5667">iperf3 TCP stream</text>
+
+                <!-- Target Server -->
+                <rect x="158" y="178" width="118" height="34" rx="5" fill="#EBF0F8" stroke="#1B315E" stroke-width="1.4" />
+                <text x="217" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1B315E">Server h7</text>
+                <text x="217" y="206" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" fill="#4C5667">Goodput target</text>
+
+                <!-- Attacker Bots -->
+                <rect x="356" y="178" width="180" height="34" rx="5" fill="#FFFFFF" stroke="#B8332A" stroke-width="1.4" />
+                <text x="446" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#B8332A">Attacker Bots h8 – h12</text>
+                <text x="446" y="206" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" fill="#4C5667">h8: 100 pkt/s spoofed SYN</text>
+              </svg>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:8px;">
+                <span><code>Priority 200</code> 5-tuple IPv4 (<code>idle=15 s</code>)</span>
+                <span>·</span>
+                <span><code>Priority 150</code> ARP only (<code>0x0806</code>)</span>
+                <span>·</span>
+                <span><code>Priority 0</code> Table-Miss</span>
+              </div>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:14px;">
-              <div class="card ochre-top">
-                <div class="card-title ochre">Locked Parameters (<code>exp01_polling.yaml</code>)</div>
-                <table class="tbl" style="margin-top:4px;">
-                  <tbody>
-                    <tr><td><strong>Fixed Polling Intervals</strong></td><td class="mono">5 s · 2 s · 1 s (independent runs)</td></tr>
-                    <tr><td><strong>Episode Duration</strong></td><td class="mono">60 s (1 s psutil + OpenFlow log tick)</td></tr>
-                    <tr><td><strong>Flood Rate (Repeatable)</strong></td><td class="mono">100 pkt/s (u10000), spoofed Src IP</td></tr>
-                    <tr><td><strong>Metrics Logged</strong></td><td>Process CPU %, FlowStats rows, TCAM, Goodput</td></tr>
-                  </tbody>
-                </table>
+            <!-- Right: Clean Locked Config + Hypothesis -->
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card ochre-top" style="padding:14px 16px;">
+                <div class="card-title ochre" style="margin-bottom:10px;">Locked Config · <code>exp01_polling.yaml</code></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                  <div style="background:var(--tint); border-radius:5px; padding:9px 11px;">
+                    <div class="mono" style="font-size:10px; color:var(--soft); text-transform:uppercase;">Static Poll Rates</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--indigo); margin-top:2px;">5 s · 2 s · 1 s</div>
+                  </div>
+                  <div style="background:var(--tint); border-radius:5px; padding:9px 11px;">
+                    <div class="mono" style="font-size:10px; color:var(--soft); text-transform:uppercase;">Episode &amp; Tick</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--indigo); margin-top:2px;">60 s (1 s log)</div>
+                  </div>
+                  <div style="background:var(--tint); border-radius:5px; padding:9px 11px;">
+                    <div class="mono" style="font-size:10px; color:var(--soft); text-transform:uppercase;">Spoofed Flood Load</div>
+                    <div style="font-size:14px; font-weight:700; color:var(--vermilion); margin-top:2px;">~385 Packet-In/s</div>
+                  </div>
+                  <div style="background:var(--tint); border-radius:5px; padding:9px 11px;">
+                    <div class="mono" style="font-size:10px; color:var(--soft); text-transform:uppercase;">Logged Telemetry</div>
+                    <div style="font-size:13.5px; font-weight:700; color:var(--ink); margin-top:2px;">CPU · Rows · TCAM · Mbps</div>
+                  </div>
+                </div>
               </div>
-              <div class="card sage-top" style="flex:1;">
-                <div class="card-title sage">Expected Hypothesis vs. Verified Outcome</div>
-                <ul class="clean">
-                  <li><strong>Expected:</strong> <code>1 s</code> polling spikes controller CPU and southbound parsing vs. <code>5 s</code>, while <code>5 s</code> stays stale during rapid flood changes.</li>
-                  <li><strong>Observed:</strong> <strong>Strongly confirmed</strong> — <code>4.92×</code> FlowStats parsing load and <code>+42.4%</code> flood CPU jump at <code>1 s</code>, with <code>5 s</code> staying visibly blind for 5-second blocks.</li>
-                </ul>
+
+              <div class="card sage-top" style="flex:1; padding:14px 16px; display:flex; flex-direction:column; justify-content:center;">
+                <div class="card-title sage" style="margin-bottom:7px;">Hypothesis vs. Verified Outcome</div>
+                <div style="font-size:13.2px; line-height:1.5; color:var(--ink);">
+                  <strong>Expected:</strong> <code>1 s</code> polling spikes CPU &amp; parsing, while <code>5 s</code> stays blind during rapid bursts.<br>
+                  <div style="margin-top:6px;"><strong>Verified:</strong> <span style="color:var(--sage); font-weight:700;">Confirmed</span> — <code>4.92×</code> FlowStats rows and <code>+42.4%</code> flood CPU at <code>1 s</code>; visible 5 s blind spots at <code>5 s</code>.</div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="takeaway ochre">
-            <strong>Real Engineering Catch Logged:</strong> First trial showed <code>peak_tcam=5</code> because the <code>Priority 150</code> ARP rule lacked <code>eth_type=0x0806</code> and shadowed IPv4 SYN packets in hardware. Fixing the match produced authentic <code>~1,150–1,495</code> active TCAM rules across <code>s1–s3</code>.
+          <!-- Middle Visual: Synchronized 60-Second Timeline Bar -->
+          <div class="card" style="padding:12px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div class="card-title" style="margin:0;">Synchronized 60-Second Live Episode Timeline</div>
+              <span class="mono" style="font-size:11px; color:var(--muted);">Repeated identically for 5 s, 2 s, and 1 s runs</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 20fr 25fr 15fr; gap:6px;">
+              <div style="background:var(--sage-soft); border:1px solid #B7DEC9; border-radius:5px; padding:8px 12px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:var(--sage);">0 – 20 s · BENIGN</div>
+                <div style="font-size:12.2px; color:var(--ink); margin-top:2px;">Baseline <code>iperf3</code> TCP stream (<code>h1 → h7</code>)</div>
+              </div>
+              <div style="background:var(--vermilion-soft); border:1px solid #EBC0BC; border-radius:5px; padding:8px 12px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:var(--vermilion);">20 – 45 s · CONTROLLED SYN FLOOD</div>
+                <div style="font-size:12.2px; color:var(--ink); margin-top:2px;"><code>h8 → h7</code> spoofed SYN (<code>100 pkt/s</code>) + live Goodput</div>
+              </div>
+              <div style="background:var(--indigo-soft); border:1px solid #C5D3EB; border-radius:5px; padding:8px 12px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:var(--indigo);">45 – 60 s · RECOVERY</div>
+                <div style="font-size:12.2px; color:var(--ink); margin-top:2px;">Flood stops; TCAM &amp; CPU cooldown</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Engineering Catch Footer -->
+          <div class="takeaway ochre" style="font-size:12.5px; padding:8px 14px;">
+            <strong>Engineering Catch Fixed:</strong> Initial trial showed <code>peak_tcam=5</code> because <code>Priority 150</code> lacked <code>eth_type=0x0806</code> and shadowed IPv4 floods; scoping it strictly to ARP yielded authentic <code>1,150–1,495</code> TCAM rules.
           </div>
         </div>
       </section>

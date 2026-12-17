@@ -47,7 +47,7 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 ### Slide 02 — Verified SDN Testbed & Reproducibility (Stages 2–3)
 - **What is on this slide:**
   - Top 4 KPI boxes: `132/132` 3-switch/12-host pingall (`0%` dropped), native `OFPMeterMod` verified, `4 vCPU / 5.8 GiB / 23 GB` Ubuntu 22.04.5 LTS VM, and `100% Real` YAML → CSV → PNG pipeline on GitHub.
-  - Left card: Exact software versions (`Mininet 2.3.0`, `OVS 2.17.12`, `os-ken 3.1.1`, `LightGBM 4.7.0`, `XGBoost 3.2.0`, `PyTorch 2.14.1+cpu`, `SB3 2.9.2`) + real engineering fixes we solved during setup.
+  - Left card: Exact software versions (`Mininet 2.3.0`, `OVS 2.17.12`, `os-ken 3.1.1`, `LightGBM 4.7.0`, `XGBoost 3.2.0`, `PyTorch 2.14.1+cpu`, `SB3 2.9.2`) + **"Real Setup Catches Fixed"** (the 3 real VM/package problems we actually caught and solved during setup: upgrading the VM from 1 vCPU/1.9G to 4 vCPU/5.8G, expanding Ubuntu's root LVM disk from 12G to 23G, and pinning `os-ken 3.1.1` because `os-ken 5.0` removed `osken-manager`).
   - Right card: How we kept results 100% authentic (locked YAML hyperparameters first, machine-written CSVs, programmatic plots, Proposal Risk 1 retired).
 - **Why it matters:** Shows Sir that everything runs on a real, reproducible SDN testbed — not hand-waved simulations — and that we fixed real environment issues (`os-ken 5.0` CLI removal, VM sizing, LVM expansion).
 - **What to say (~25 s):**
@@ -56,14 +56,14 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 ---
 
 ### Slide 03 — EXP-01 Design: Live Static Polling Overhead Baseline
-- **What is on this slide:**
-  - Left card: Exact 3-switch tree topology (`s1` core, `s2` with legitimate users `h1–h6` + server `h7`, `s3` with bots `h8–h12`) and synchronized 60-second episode (`0–20 s` benign `iperf3`, `20–45 s` controlled `100 pkt/s` spoofed SYN flood via `hping3`, `45–60 s` recovery).
-  - Top right: Locked `exp01_polling.yaml` settings (`5 s`, `2 s`, `1 s` fixed polling intervals).
-  - Bottom right: Expected hypothesis vs. verified outcome.
-  - Bottom ochre bar: **Real engineering catch** — on our very first run, `peak_tcam` was only `5` because our `Priority 150` ARP rule forgot `eth_type=0x0806` and accidentally matched IPv4 SYN packets in hardware. Scoping it strictly to ARP fixed it and revealed real `~1,150–1,495` TCAM flows.
-- **Why it matters:** Supervisors *love* seeing honest engineering catches because they prove the experiments were genuinely executed and audited.
-- **What to say (~30 s):**
-  > *"In EXP-01, before adding any AI, we tested our core systems premise live on Mininet: how much does fixed OpenFlow polling hurt the controller? We ran identical 60-second episodes — 20 seconds normal iperf3 traffic, 25 seconds of spoofed SYN flooding at 100 packets per second, and 15 seconds recovery — at fixed 5-second, 2-second, and 1-second polling intervals. We also caught and fixed a real OpenFlow rule-shadowing bug on our first trial so IPv4 flood flows genuinely stressed the controller."*
+- **What is on this slide (3 clean visual blocks):**
+  1. **Top-Left Topology Diagram (SVG):** Visual tree of our live Mininet network — `os-ken 3.1.1` controller polling `Core Switch s1` (5 s / 2 s / 1 s), branching down to green `Edge Switch s2` (normal users `h1–h6` + goodput target `Server h7`) and red `Edge Switch s3` (attacker bots `h8–h12`, where `h8` sends the `100 pkt/s` spoofed SYN flood), plus the 3 OpenFlow priorities (`Priority 200` 5-tuple IPv4, `Priority 150` ARP-only, `Priority 0` Table-Miss).
+  2. **Top-Right Spec Grid + Hypothesis:** Four quick tiles from `exp01_polling.yaml` (`5 s · 2 s · 1 s` static poll rates, `60 s` episode, `~385 Packet-In/s` flood load, logged telemetry) above the short Expected vs. Verified box (`4.92×` FlowStats rows and `+42.4%` flood CPU confirmed).
+  3. **Middle 60-Second Timeline Bar:** Three color-coded blocks showing the exact live run: green **`0–20 s` Benign** (`iperf3 h1 → h7`), red **`20–45 s` Controlled SYN Flood** (`h8 → h7`, `100 pkt/s` spoofed), and blue **`45–60 s` Recovery** (TCAM expiry & CPU cooldown).
+  4. **Bottom Ochre Bar (Engineering Catch Fixed):** On our very first run, `peak_tcam` was only `5` because `Priority 150` lacked `eth_type=0x0806` and shadowed IPv4 flood packets in hardware; scoping it strictly to ARP produced authentic `1,150–1,495` TCAM rules.
+- **Why it matters:** Point straight at the topology diagram and timeline bar while talking — Sir understands the whole experiment in 10 seconds, and the ARP catch proves the testbed was genuinely debugged on live switches.
+- **What to say (~25 s):**
+  > *"In EXP-01, before adding any AI, we tested our core systems premise live on this 3-switch, 12-host Mininet topology. Across the 60-second timeline at the bottom — 20 seconds of benign iperf3 traffic, 25 seconds of controlled spoofed SYN flooding from h8 at 100 packets per second, and 15 seconds of recovery — we ran fixed 5-second, 2-second, and 1-second polling runs. We also caught and fixed a real OpenFlow ARP rule-shadowing bug on the first trial so the flood genuinely reached the controller."*
 
 ---
 
