@@ -3,7 +3,7 @@
 **Project:** Overhead-Aware Adaptive IDS & Graduated Mitigation in SDN via DRL  
 **Program:** BTech in AI — Final Semester Internship (12 Weeks), Kathmandu University  
 **References:** [presentation.pdf](../presentations/presentation.pdf) · [literature_matrix.md](../presentations/literature_matrix.md) · [slide_study_guide.md](../presentations/slide_study_guide.md)  
-**Repository:** `https://github.com/devsijanpandey12/dsai_lab.git` *(verified empty; not initialized yet)*  
+**Repository:** `https://github.com/devsijanpandey12/dsai_lab.git` *(synced on `main`)*  
 **Standard:** Verified commands, real outputs, and authentic measurements only.
 
 ---
@@ -14,7 +14,7 @@
 |---|---|---|---|---|
 | **Stage 1** | SDN, OpenFlow 1.3, OVS, Mininet & Ryu Foundations | **In Progress** | 2026-12-11 | — |
 | **Stage 2** | Ubuntu 22.04 LTS VM & SDN Testbed Setup (Mininet + OVS + `os-ken`) | **Completed** | 2026-12-14 | 2026-12-17 |
-| **Stage 3** | Git Initialization & Sync to `dsai_lab.git` | Pending | — | — |
+| **Stage 3** | Git Initialization & Sync to `dsai_lab.git` | **Completed** | 2026-12-17 | 2026-12-17 |
 | **Stage 4 (`EXP-01`)** | Static Polling Overhead Baseline (`5 s / 2 s / 1 s` in Mininet + OVS) | **Completed** | 2026-12-17 | 2026-12-17 |
 | **Stage 5 (`EXP-02`)** | Stage-1 IDS Competitor Benchmark (LightGBM vs. XGBoost, RF & 1D-CNN on OpenFlow-Aligned InSDN) | **Completed** | 2026-12-17 | 2026-12-17 |
 | **Stage 6 (`EXP-03`)** | Phase-A Trace-Driven Gym RL Training (PPO vs. Double DQN) | Pending | — | — |
