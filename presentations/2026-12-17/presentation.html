@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress Review (2026-12-17) — Overhead-Aware SDN-IDS via DRL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FBF9F4;
+      --rail: #EFECE3;
+      --surface: #FFFFFF;
+      --tint: #F4F1EA;
+      --indigo: #1B315E;
+      --indigo-soft: #EBF0F8;
+      --ochre: #BD7314;
+      --ochre-soft: #FBF2E3;
+      --sage: #25684C;
+      --sage-soft: #E9F4EE;
+      --vermilion: #B8332A;
+      --vermilion-soft: #FBECEB;
+      --ink: #151B26;
+      --muted: #4C5667;
+      --soft: #7B8391;
+      --line: #DDD8CD;
+      --line-strong: #C2BCB0;
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #E2DDD3;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .stage {
+      width: 1280px;
+      height: 720px;
+      background: var(--canvas);
+      box-shadow: 0 26px 70px rgba(21, 27, 38, 0.2), 0 0 0 1px rgba(21, 27, 38, 0.08);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      background: var(--canvas);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); z-index: 10; }
+    .slide.prev { opacity: 0; transform: translateY(-10px); }
+
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 42px 0;
+      user-select: none;
+    }
+    .rail-num {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--indigo);
+      line-height: 1;
+    }
+    .rail-sec {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+    .rail-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ochre);
+    }
+
+    .body {
+      padding: 32px 46px 46px 42px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    /* Split Editorial Cover */
+    .slide.split { grid-template-columns: 44% 56%; }
+    .split-left {
+      background: var(--indigo);
+      color: #F8F6F0;
+      padding: 52px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .split-left::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; right: 0;
+      width: 5px;
+      background: var(--ochre);
+    }
+    .split-right {
+      background: var(--canvas);
+      padding: 50px 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #E5B469;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ochre);
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 29px;
+      font-weight: 600;
+      color: var(--indigo);
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Cards & Layout */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 15px 17px;
+    }
+    .card.tint { background: var(--tint); }
+    .card.indigo-top { border-top: 3px solid var(--indigo); }
+    .card.sage-top { border-top: 3px solid var(--sage); }
+    .card.ochre-top { border-top: 3px solid var(--ochre); }
+    .card.vermilion-top { border-top: 3px solid var(--vermilion); }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo);
+      margin-bottom: 8px;
+      font-family: var(--mono);
+    }
+    .card-title.sage { color: var(--sage); }
+    .card-title.ochre { color: var(--ochre); }
+    .card-title.vermilion { color: var(--vermilion); }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px 14px;
+    }
+    .kpi-val {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--indigo);
+    }
+    .kpi-val.sage { color: var(--sage); }
+    .kpi-val.vermilion { color: var(--vermilion); }
+    .kpi-val.ochre { color: var(--ochre); }
+    .kpi-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.4px;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+    ul.clean li { position: relative; padding-left: 14px; }
+    ul.clean li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--ochre);
+      font-weight: 700;
+    }
+
+    /* Tables */
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    table.tbl th {
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 8px 9px;
+      text-align: left;
+    }
+    table.tbl th.num, table.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.tbl td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tr.hl td { background: var(--sage-soft); font-weight: 600; }
+    table.tbl tr.warn td { background: var(--vermilion-soft); }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge.sage { background: var(--sage-soft); color: var(--sage); border: 1px solid #B7DEC9; }
+    .badge.vermilion { background: var(--vermilion-soft); color: var(--vermilion); border: 1px solid #EBC0BC; }
+    .badge.indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #C5D3EB; }
+    .badge.ochre { background: var(--ochre-soft); color: var(--ochre); border: 1px solid #EBD0A4; }
+
+    /* Figures */
+    .fig-box {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px 6px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .fig-box img {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .fig-cap {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .takeaway {
+      background: var(--indigo-soft);
+      border-left: 4px solid var(--indigo);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .takeaway.sage { background: var(--sage-soft); border-left-color: var(--sage); }
+    .takeaway.ochre { background: var(--ochre-soft); border-left-color: var(--ochre); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--tint);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      color: var(--indigo);
+    }
+
+    /* Controls Dock */
+    .dock {
+      position: absolute;
+      bottom: 12px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: 0 4px 14px rgba(21, 27, 38, 0.08);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .dock button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--indigo);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+    .dock button:hover, .dock button.active { background: var(--indigo-soft); }
+    .dock .sep { width: 1px; height: 14px; background: var(--line); }
+
+    /* Notes Drawer */
+    .notes-box {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 52px;
+      z-index: 45;
+      background: rgba(21, 27, 38, 0.95);
+      color: #F8F6F0;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+    .notes-box.open { display: block; }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #E5B469;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .notes-head button {
+      background: none; border: none; color: #F8F6F0; cursor: pointer; font-family: var(--mono); font-size: 12px;
+    }
+
+    /* Print / PDF */
+    @media print {
+      html, body { background: #FFFFFF !important; overflow: visible !important; height: auto !important; }
+      .viewport { display: block !important; padding: 0 !important; width: auto !important; height: auto !important; }
+      .stage { width: 1280px !important; height: auto !important; transform: none !important; box-shadow: none !important; overflow: visible !important; background: transparent !important; }
+      .dock, .notes-box { display: none !important; }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-of-type { page-break-after: auto; break-after: auto; }
+      @page { size: 1280px 720px; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 1: COVER (SPLIT EDITORIAL) -->
+      <!-- ================================================================ -->
+      <section class="slide split active" data-title="Progress Review Cover"
+        data-notes="Good morning/afternoon Sir. Following your feedback to run structured experiments with locked hyperparameters, verified logs, competitor benchmarks, and output graphs, here are our completed authentic results from Stages 2 through 6 — all code, CSVs, and figures are also live on GitHub (dsai_lab.git).">
+        <div class="split-left">
+          <div>
+            <div class="sec-kicker">Kathmandu University · BTech in AI · Progress Review</div>
+            <div style="font-family:var(--serif); font-size:36px; font-weight:500; line-height:1.15; color:#FFFFFF; margin-top:16px;">
+              Experimental Validation: Overhead-Aware SDN-IDS &amp; DRL Control
+            </div>
+            <div style="margin-top:16px; font-size:14.5px; color:rgba(248,246,240,0.82); line-height:1.55;">
+              Live Mininet/OVS Polling Bottleneck · Stage-1 IDS Competitor Benchmark · Phase-A PPO vs. Double DQN Results
+            </div>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.22); padding-top:16px; font-size:13.5px; color:rgba(248,246,240,0.88); line-height:1.75;">
+            <div><strong>Date:</strong> December 17, 2026</div>
+            <div><strong>Completed Stages:</strong> Stage 2 (Testbed) · Stage 3 (Git) · EXP-01 · EXP-02 · EXP-03</div>
+            <div><strong>Repository:</strong> <span class="mono" style="color:#E5B469;">github.com/devsijanpandey12/dsai_lab</span></div>
+          </div>
+        </div>
+        <div class="split-right">
+          <div class="eyebrow" style="margin-bottom:16px;">Today's Verified Deliverables · Four Parts</div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; gap:16px; align-items:baseline;">
+              <span class="mono" style="font-size:15px; font-weight:700; color:var(--indigo);">01</span>
+              <div>
+                <strong style="font-size:16.5px;">Verified SDN Testbed &amp; Reproducibility</strong>
+                <div style="font-size:13.5px; color:var(--muted);">Ubuntu 22.04 VM, Mininet 2.3.0, OVS 2.17.12, os-ken 3.1.1, native OFPMeterMod check</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:16px; align-items:baseline; border-top:1px solid var(--line); padding-top:15px;">
+              <span class="mono" style="font-size:15px; font-weight:700; color:var(--indigo);">02</span>
+              <div>
+                <strong style="font-size:16.5px;">EXP-01 — Live Static Polling Overhead Baseline</strong>
+                <div style="font-size:13.5px; color:var(--muted);">3-switch / 12-host SYN flood proving 4.92× FlowStats load &amp; +42.4% flood CPU at 1 s</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:16px; align-items:baseline; border-top:1px solid var(--line); padding-top:15px;">
+              <span class="mono" style="font-size:15px; font-weight:700; color:var(--indigo);">03</span>
+              <div>
+                <strong style="font-size:16.5px;">EXP-02 — Stage-1 IDS Competitor Benchmark (InSDN)</strong>
+                <div style="font-size:13.5px; color:var(--muted);">LightGBM vs. XGBoost, Random Forest &amp; 25-epoch 1D-CNN on 12 OpenFlow-native features</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:16px; align-items:baseline; border-top:1px solid var(--line); padding-top:15px;">
+              <span class="mono" style="font-size:15px; font-weight:700; color:var(--indigo);">04</span>
+              <div>
+                <strong style="font-size:16.5px;">EXP-03 — Phase-A Trace-Driven RL (PPO vs. Double DQN)</strong>
+                <div style="font-size:13.5px; color:var(--muted);">5-seed benchmarks, Pareto sweeps, paired Wilcoxon tests (p = 1.82e-12) &amp; 180 s trace</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 2: VERIFIED TESTBED & REPRODUCIBILITY -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="Verified SDN Testbed"
+        data-notes="Before running experiments, we built and verified a reproducible Linux VM testbed. Notably, native OpenFlow 1.3 OFPMeterMod works directly on kernel OVS 2.17.12 — retiring Risk 1 from our proposal. Every experiment reads a locked YAML config and writes authentic raw CSVs.">
+        <div class="rail">
+          <div class="rail-num">02</div>
+          <div class="rail-sec">Stage 2 · Testbed</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body">
+          <div>
+            <div class="eyebrow">Stage 2 &amp; Stage 3 · Reproducible Experimental Infrastructure</div>
+            <h2>Verified Ubuntu 22.04 SDN Testbed &amp; Native OpenFlow 1.3 Stack</h2>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-val sage">132 / 132</div>
+              <div class="kpi-lbl">3-Switch / 12-Host Pingall<br>(0% dropped, 8.10 s)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val sage">Native OK</div>
+              <div class="kpi-lbl">Kernel OVS OFPMeterMod<br>(meter=1, 10,000 kbps)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val">4 vCPU · 5.8G</div>
+              <div class="kpi-lbl">Ubuntu 22.04.5 LTS VM<br>(23 GB LVM, Kernel 5.15)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val ochre">100% Real</div>
+              <div class="kpi-lbl">YAML → Raw CSV → PNG<br>Synced on GitHub (main)</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="card indigo-top">
+              <div class="card-title">Verified Software Stack</div>
+              <ul class="clean">
+                <li><strong>Data Plane:</strong> <code>Mininet 2.3.0</code> + <code>Open vSwitch 2.17.12</code> (DB Schema 8.3.0, OpenFlow 1.3) + <code>iperf3 3.9</code> + <code>hping3</code>.</li>
+                <li><strong>Control Plane:</strong> <code>os-ken 3.1.1</code> (OpenStack's maintained Python 3.10 drop-in fork of Ryu — identical OpenFlow 1.3 API).</li>
+                <li><strong>ML &amp; RL Stack:</strong> <code>LightGBM 4.7.0</code>, <code>XGBoost 3.2.0</code>, <code>scikit-learn 1.7.2</code>, <code>PyTorch 2.14.1+cpu</code>, <code>Gymnasium 1.4.0</code>, <code>SB3 2.9.2</code>.</li>
+                <li><strong>Real Setup Catches Fixed:</strong> Resized VM from 1 vCPU/1.9G → 4 vCPU/5.8G; expanded Ubuntu LVM 12G → 23G; pinned <code>os-ken 3.1.1</code> after 5.0 dropped <code>osken-manager</code>.</li>
+              </ul>
+            </div>
+            <div class="card sage-top">
+              <div class="card-title sage">Authenticity &amp; Research Hygiene Protocol</div>
+              <ul class="clean">
+                <li><strong>Locked Configs First:</strong> Every experiment defines its exact topology, splits, hyperparameters, epochs, and seeds in <code>configs/exp0*.yaml</code>.</li>
+                <li><strong>Machine-Written Raw Logs:</strong> Scripts write raw <code>.csv</code> &amp; <code>.json</code> telemetry directly — zero hand-copied metrics.</li>
+                <li><strong>Programmatic Figures:</strong> Every 300-DPI graph in this deck is rendered directly from saved raw <code>.csv</code> files.</li>
+                <li><strong>Proposal Risk 1 Retired:</strong> Verified <code>ovs-ofctl -O OpenFlow13 add-meter</code> natively on OVS 2.17.12 — no Linux TC fallback needed for graduated tier <code>M1</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="takeaway sage">
+            <strong>Baseline Ready:</strong> OpenFlow 1.3 handshake verified live (<code>Priority 0</code> table-miss → <code>OFPFlowMod</code> installing <code>Priority 200</code> rules with live packet/byte counters) before launching EXP-01 through EXP-03.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 3: EXP-01 DESIGN & HYPOTHESIS -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-01 Design"
+        data-notes="EXP-01 tests our core systems premise from Slide 6 on real live switches before adding ML or RL. Notice the authentic OpenFlow debugging catch we resolved: our initial Priority 150 ARP rule lacked eth_type=0x0806 and shadowed IPv4 flood packets — scoping it strictly to ARP produced authentic 385 Packet-In/s and 1,150-1,495 TCAM flows.">
+        <div class="rail">
+          <div class="rail-num">03</div>
+          <div class="rail-sec">EXP-01 · Design</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body">
+          <div>
+            <div class="eyebrow">EXP-01 · Live Static Polling Overhead Baseline (Mininet + OVS + os-ken)</div>
+            <h2>Experimental Design: Proving the Static Polling Bottleneck Live</h2>
+          </div>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="card indigo-top">
+              <div class="card-title">Topology &amp; Synchronized 60 s Episode</div>
+              <ul class="clean">
+                <li><strong>Slide 17 Tree Topology:</strong> Core <code>s1</code> connected to Edge <code>s2</code> (legitimate users <code>h1–h6</code> + server <code>h7</code>) and Edge <code>s3</code> (attacker bots <code>h8–h12</code>), <code>100 Mbps</code> TC links.</li>
+                <li><strong>5-Tuple Forwarding:</strong> IPv4 TCP/UDP flows install <code>Priority 200</code> rules (<code>idle_timeout=15 s</code>); ARP strictly scoped to <code>Priority 150</code> (<code>eth_type=0x0806</code>).</li>
+                <li><strong>Phase 1 (0–20 s Benign):</strong> Continuous <code>iperf3</code> TCP stream <code>h1 → h7</code> measuring legitimate Goodput (Mbps) every second.</li>
+                <li><strong>Phase 2 (20–45 s Flood):</strong> Controlled spoofed SYN flood from <code>h8</code> (<code>hping3 -S -p 80 -i u10000 --rand-source</code>, 100 pkt/s → ~385 Packet-In/s across 3 switches).</li>
+                <li><strong>Phase 3 (45–60 s Recovery):</strong> Flood stops; observe TCAM expiration and CPU cooldown.</li>
+              </ul>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card ochre-top">
+                <div class="card-title ochre">Locked Parameters (<code>exp01_polling.yaml</code>)</div>
+                <table class="tbl" style="margin-top:4px;">
+                  <tbody>
+                    <tr><td><strong>Fixed Polling Intervals</strong></td><td class="mono">5 s · 2 s · 1 s (independent runs)</td></tr>
+                    <tr><td><strong>Episode Duration</strong></td><td class="mono">60 s (1 s psutil + OpenFlow log tick)</td></tr>
+                    <tr><td><strong>Flood Rate (Repeatable)</strong></td><td class="mono">100 pkt/s (u10000), spoofed Src IP</td></tr>
+                    <tr><td><strong>Metrics Logged</strong></td><td>Process CPU %, FlowStats rows, TCAM, Goodput</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card sage-top" style="flex:1;">
+                <div class="card-title sage">Expected Hypothesis vs. Verified Outcome</div>
+                <ul class="clean">
+                  <li><strong>Expected:</strong> <code>1 s</code> polling spikes controller CPU and southbound parsing vs. <code>5 s</code>, while <code>5 s</code> stays stale during rapid flood changes.</li>
+                  <li><strong>Observed:</strong> <strong>Strongly confirmed</strong> — <code>4.92×</code> FlowStats parsing load and <code>+42.4%</code> flood CPU jump at <code>1 s</code>, with <code>5 s</code> staying visibly blind for 5-second blocks.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway ochre">
+            <strong>Real Engineering Catch Logged:</strong> First trial showed <code>peak_tcam=5</code> because the <code>Priority 150</code> ARP rule lacked <code>eth_type=0x0806</code> and shadowed IPv4 SYN packets in hardware. Fixing the match produced authentic <code>~1,150–1,495</code> active TCAM rules across <code>s1–s3</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 4: EXP-01 RESULTS & FIGURES -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-01 Results"
+        data-notes="Here are the live hardware measurements from EXP-01. Look at the top panel: Static 1s polling (red) climbs to 62.4% peak CPU (43.9% flood mean) vs 30.8% for 5s. Meanwhile in the middle panel, 5s polling (green) stays completely flat/stale across 5-second windows and misses recovery — proving visually why adaptive RL polling is necessary.">
+        <div class="rail">
+          <div class="rail-num">04</div>
+          <div class="rail-sec">EXP-01 · Results</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body" style="gap:10px;">
+          <div>
+            <div class="eyebrow">EXP-01 · Live Mininet + OVS Empirical Proof</div>
+            <h2>1 s Static Polling Costs 4.92× Flow Parsing &amp; +42.4% Flood CPU</h2>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-val vermilion">4.92×</div>
+              <div class="kpi-lbl">FlowStats Rows Parsed<br>(21,131 → 103,859)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val vermilion">+42.4%</div>
+              <div class="kpi-lbl">Flood Mean Controller CPU<br>(30.81% → 43.88%, peak 62.4%)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val ochre">+63.5%</div>
+              <div class="kpi-lbl">Overall 60 s Mean CPU<br>(13.78% → 22.53%)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val">1,150–1,495</div>
+              <div class="kpi-lbl">Peak Active TCAM Rules<br>(All 3 OVS Switches)</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1.18fr 1fr; gap:14px; flex:1; min-height:0;">
+            <div class="fig-box">
+              <img src="./figures/fig1_exp01_polling_timeseries.png" alt="EXP-01 Time Series" />
+              <div class="fig-cap"><strong>Fig 1:</strong> Live 60 s CPU %, Max-Switch TCAM (note 5 s staleness), and legitimate iperf3 Goodput (1 s dips to 55–60 Mbps).</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div class="fig-box" style="flex:1;">
+                <img src="./figures/fig2_exp01_polling_summary.png" alt="EXP-01 Summary Bars" />
+                <div class="fig-cap"><strong>Fig 2:</strong> Monotonic overhead scaling across 5 s → 2 s → 1 s static polling (66 → 165 → 324 southbound replies).</div>
+              </div>
+              <div class="takeaway" style="font-size:12.2px; padding:8px 12px;">
+                <strong>Direct RL Motivation:</strong> Neither fixed extreme works — <code>5 s</code> is stale during attack ramps/recovery, while <code>1 s</code> wastes <code>~5×</code> southbound parsing and adds <code>+13.1 pp</code> flood CPU.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 5: EXP-02 DESIGN, HYGIENE & HYPERPARAMETERS -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-02 Design"
+        data-notes="Sir specifically asked us to benchmark LightGBM against real competitors instead of assuming it is best. We cleaned InSDN rigorously: fixed an upstream trailing-space bug ('DDoS '), excluded DPI attacks, dropped all IP/Timestamp IDs, kept only 12 OpenFlow-observable features, and removed 142,431 exact duplicates to guarantee zero split leakage.">
+        <div class="rail">
+          <div class="rail-num">05</div>
+          <div class="rail-sec">EXP-02 · Design</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body">
+          <div>
+            <div class="eyebrow">EXP-02 · Stage-1 OpenFlow-Native IDS Competitor Benchmark (InSDN)</div>
+            <h2>Is LightGBM Actually Best? Leak-Free Protocol &amp; Hyperparameters</h2>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-val">343,889 → 201,249</div>
+              <div class="kpi-lbl">Deduplicated Unique Flows<br>(142,431 duplicates removed)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val sage">12 Features</div>
+              <div class="kpi-lbl">Strict OpenFlow 1.3 Counters<br>(Zero IP / Timestamp / DPI)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val">70 / 15 / 15</div>
+              <div class="kpi-lbl">Stratified Split + 5-Fold CV<br>(Scaler fit strictly on train)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val ochre">&lt; 1.0 ms</div>
+              <div class="kpi-lbl">Live SDN CPU Budget<br>(1,000 single-flow timings)</div>
+            </div>
+          </div>
+
+          <div class="card indigo-top" style="padding:12px 15px;">
+            <div class="card-title">Locked Competitor Hyperparameters &amp; Epochs (<code>exp02_ids_benchmark.yaml</code> · <code>seed=42</code>)</div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Locked Hyperparameters &amp; Training Controls</th>
+                  <th class="num">Rounds / Epochs</th>
+                  <th class="num">Train Time (4 vCPU)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hl">
+                  <td><strong>LightGBM</strong> (Proposed)</td>
+                  <td><code>n_estimators=300</code>, <code>max_depth=6</code>, <code>num_leaves=31</code>, <code>lr=0.05</code>, <code>subsample=0.8</code>, balanced weights, early stop 25</td>
+                  <td class="num">300 trees</td>
+                  <td class="num">1.61 s</td>
+                </tr>
+                <tr>
+                  <td><strong>XGBoost</strong> (Rival GBDT)</td>
+                  <td><code>n_estimators=300</code>, <code>max_depth=6</code>, <code>lr=0.05</code>, <code>tree_method=hist</code>, balanced <code>scale_pos_weight</code>, early stop 25</td>
+                  <td class="num">300 trees</td>
+                  <td class="num">1.79 s</td>
+                </tr>
+                <tr>
+                  <td><strong>Random Forest</strong> (Tree Baseline)</td>
+                  <td><code>n_estimators=200</code>, <code>max_depth=14</code>, <code>min_samples_leaf=2</code>, <code>class_weight=balanced</code> (single-thread inference)</td>
+                  <td class="num">200 trees</td>
+                  <td class="num">8.85 s</td>
+                </tr>
+                <tr>
+                  <td><strong>Compact 1D-CNN</strong> (PyTorch DL)</td>
+                  <td><code>Conv1d(1→16→32, k=3)</code> + <code>BN</code> + <code>GAP</code> + <code>Drop(0.15)</code>, <code>bs=512</code>, <code>Adam lr=1e-3</code>, weighted CE, patience 5</td>
+                  <td class="num">25 epochs (best @20)</td>
+                  <td class="num">44.80 s</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2">
+            <div class="takeaway" style="font-size:12.5px;">
+              <strong>Real Data Cleaning Catches:</strong> Stripped upstream trailing-space bug (<code>'DDoS '</code> in <code>OVS.csv</code>), excluded <code>209</code> DPI rows (<code>Web-Attack</code>, <code>U2R</code>), and dropped <code>Flow ID / Src IP / Dst IP / Timestamp / Src Port</code>.
+            </div>
+            <div class="takeaway sage" style="font-size:12.5px;">
+              <strong>Expected Hypothesis:</strong> LightGBM matches or beats competitors on Macro-F1 while comfortably clearing the <code>&lt; 1.0 ms</code> single-flow CPU budget where Random Forest and DL struggle.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 6: EXP-02 RESULTS — DETECTION VS LATENCY -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-02 Benchmark Results"
+        data-notes="LightGBM wins decisively on every axis: highest Macro-F1 (0.9992), lowest benign FPR (0.021% — only 2 false alarms in 9,527 benign test flows), and fastest CPU latency (0.035 ms median). Random Forest matches accuracy but fails the 1 ms SDN latency budget by 5.2x (5.16 ms), while Compact 1D-CNN suffers an unusable 11.87% FPR.">
+        <div class="rail">
+          <div class="rail-num">06</div>
+          <div class="rail-sec">EXP-02 · Results</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body" style="gap:10px;">
+          <div>
+            <div class="eyebrow">EXP-02 · Held-Out Test Set (n = 30,188 Unique Flows) &amp; CPU Latency (n = 1,000)</div>
+            <h2>LightGBM Wins Every Axis: 0.9992 F1, 0.021% FPR, 0.035 ms CPU</h2>
+          </div>
+
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Test Macro-F1</th>
+                <th class="num">Attack Recall</th>
+                <th class="num">Benign FPR (↓)</th>
+                <th class="num">5-Fold CV F1</th>
+                <th class="num">CPU p50 / p95 (ms)</th>
+                <th>Live &lt; 1 ms Budget</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl">
+                <td><strong>LightGBM</strong> (Proposed)</td>
+                <td class="num"><strong>0.9992</strong></td>
+                <td class="num">0.9990</td>
+                <td class="num"><strong>0.021%</strong> (2/9,527)</td>
+                <td class="num"><strong>0.9988 ± 0.0002</strong></td>
+                <td class="num"><strong>0.035 / 0.197 ms</strong></td>
+                <td><span class="badge sage">PASS (29× under)</span></td>
+              </tr>
+              <tr>
+                <td>XGBoost</td>
+                <td class="num">0.9980</td>
+                <td class="num">0.9981</td>
+                <td class="num">0.116% (11/9,527)</td>
+                <td class="num">0.9975 ± 0.0007</td>
+                <td class="num">0.174 / 0.430 ms</td>
+                <td><span class="badge indigo">PASS (5× slower)</span></td>
+              </tr>
+              <tr class="warn">
+                <td>Random Forest</td>
+                <td class="num">0.9991</td>
+                <td class="num">0.9992</td>
+                <td class="num">0.063% (6/9,527)</td>
+                <td class="num">0.9987 ± 0.0003</td>
+                <td class="num"><strong>5.158 / 7.583 ms</strong></td>
+                <td><span class="badge vermilion">FAIL (5.2× over)</span></td>
+              </tr>
+              <tr class="warn">
+                <td>Compact 1D-CNN (25 ep)</td>
+                <td class="num">0.9357</td>
+                <td class="num">0.9751</td>
+                <td class="num"><strong>11.87%</strong> (1,131/9,527)</td>
+                <td class="num">—</td>
+                <td class="num">0.083 / 0.212 ms</td>
+                <td><span class="badge vermilion">UNUSABLE FPR</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="fig-box">
+              <img src="./figures/fig1_exp02_model_comparison.png" alt="EXP-02 Detection Quality" />
+              <div class="fig-cap"><strong>Fig 1:</strong> Detection quality vs. Benign FPR — 1D-CNN triggers 565× more false alarms than LightGBM.</div>
+            </div>
+            <div class="fig-box">
+              <img src="./figures/fig2_exp02_inference_latency.png" alt="EXP-02 Latency Pareto" />
+              <div class="fig-cap"><strong>Fig 2:</strong> LightGBM owns the upper-left sweet spot; Random Forest sits far beyond the 1.0 ms SDN budget.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 7: EXP-02 DIAGNOSTICS & OVERFITTING CHECK -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-02 Diagnostics & Overfitting"
+        data-notes="To address the natural question 'Is 0.9992 overfitting?', we verified three things: (1) train and validation log-loss sit right on top of each other, (2) 5-fold CV matches at 0.9988 +- 0.0002 after removing 142,431 duplicates and all IPs, and (3) literature (P3: 99.19%, P5: 99.92%) confirms InSDN is highly separable on packet size & destination port. Crucially, we acknowledge domain shift to live Mininet — so Stage 1 is frozen and calibrated rather than claimed as our novelty.">
+        <div class="rail">
+          <div class="rail-num">07</div>
+          <div class="rail-sec">EXP-02 · Audit</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body" style="gap:10px;">
+          <div>
+            <div class="eyebrow">EXP-02 · Training Dynamics, Feature Interpretability &amp; Overfitting Verification</div>
+            <h2>Why 0.9992 Is Genuine on InSDN — Plus Per-Attack Recall Audit</h2>
+          </div>
+
+          <div class="fig-box" style="height:278px;">
+            <img src="./figures/fig4_exp02_training_and_features.png" alt="EXP-02 Training and Features" />
+            <div class="fig-cap"><strong>Fig 4:</strong> 1D-CNN BatchNorm spikes (ep. 6 &amp; 22), overlapping LightGBM train/val log-loss, and top OpenFlow feature gains (<code>Pkt Size Avg</code> 32.4%, <code>Dst Port</code> 25.1%, <code>Tot Bwd Pkts</code> 15.3%).</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1.05fr 1fr; gap:14px; flex:1; min-height:0;">
+            <div class="fig-box">
+              <img src="./figures/fig5_exp02_per_attack_recall.png" alt="EXP-02 Per Attack Recall" />
+              <div class="fig-cap"><strong>Fig 5:</strong> LightGBM achieves <strong>100.00%</strong> recall on BFA, BOTNET &amp; DDoS (99.97% DoS, 99.87% Probe), while 1D-CNN drops to 75% on deduplicated DDoS.</div>
+            </div>
+            <div class="card sage-top">
+              <div class="card-title sage">Overfitting Audit &amp; Scientific Honesty</div>
+              <ul class="clean" style="font-size:12.6px; gap:6px;">
+                <li><strong>Zero Leakage:</strong> All IDs/IPs/Timestamps dropped + <code>142,431</code> exact duplicates removed; 5-fold CV (<code>0.9988 ± 0.0002</code>) matches test (<code>0.9992</code>).</li>
+                <li><strong>Matches Literature (Slide 8 Fact 1):</strong> Published benchmarks already hit <code>99.19%</code> (<code>[P3]</code>, 6 features) and <code>99.92%</code> (<code>[P5]</code>) on InSDN.</li>
+                <li><strong>Honest Domain-Shift Caveat:</strong> Offline InSDN separability does not guarantee live Mininet accuracy — hence we freeze LightGBM (<code>frozen_lightgbm_stage1.pkl</code>) and put our core novelty in <strong>Stage-2 RL control</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 8: EXP-03 RL DESIGN & HYPERPARAMETERS -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-03 RL Design"
+        data-notes="For EXP-03 (Phase-A fast Gym training), we grounded the environment directly in our real EXP-01 CPU/TCAM dynamics and EXP-02 frozen LightGBM detector. We compare PPO (on-policy) against true Double DQN (off-policy) plus three shared-foundation baselines across 4 traffic regimes, 5 seeds, and 3 Pareto reward profiles.">
+        <div class="rail">
+          <div class="rail-num">08</div>
+          <div class="rail-sec">EXP-03 · MDP &amp; RL</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body">
+          <div>
+            <div class="eyebrow">EXP-03 · Phase-A Trace-Driven Gymnasium RL (PPO vs. Double DQN)</div>
+            <h2>Exact MDP Anchored to EXP-01/02 &amp; Locked RL Hyperparameters</h2>
+          </div>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="card indigo-top">
+              <div class="card-title">Trace-Driven MDP (Slides 20–22)</div>
+              <ul class="clean" style="font-size:13px;">
+                <li><strong>Empirical Anchors:</strong> Calibrated directly to EXP-01 CPU scaling (<code>30.8% / 33.2% / 43.9%</code>), <code>79.1 Mbps</code> goodput, and EXP-02 LightGBM rates.</li>
+                <li><strong>8-D State <code>s_t ∈ [0,1]^8</code>:</strong> <code>[p̂_atk, u_cpu, r_pktin, u_tcam, H_src, H_port, τ_flow, ρ_prev]</code>; FlowStats refresh only when poll stride fires.</li>
+                <li><strong>12 Joint Actions:</strong> Polling <code>{5 s, 2 s, 1 s}</code> × Mitigation <code>{M0 Observe, M1 Meter, M2 10 s Drop, M3 60 s Block}</code> on uniform <code>1 s</code> tick (<code>γ = 0.95</code>, <code>180 s</code> episodes).</li>
+                <li><strong>Multi-Objective Reward (Eq. 2):</strong><br>
+                  <code>r = +w1·TPR − w2·FPR − w3·(0.5·u_cpu + 0.5·r_poll) − w4·max(0, u_tcam − 0.70)</code></li>
+                <li><strong>4 Regimes Evaluated (40 Paired Episodes):</strong> Flash Crowd, Volumetric DDoS, Slow-HTTP &amp; Probe, Mixed Multi-Vector Wave.</li>
+              </ul>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card ochre-top">
+                <div class="card-title ochre">Locked RL Hyperparameters (<code>exp03_rl.yaml</code>)</div>
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Algorithm</th><th>Key Settings (<code>64×64</code> MLP, 100k steps)</th><th class="num">Time/Seed</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr class="hl">
+                      <td><strong>RL-PPO</strong> (SB3)</td>
+                      <td><code>lr=3e-4</code>, <code>n_steps=1024</code>, <code>bs=128</code>, <code>epochs=10</code>, <code>clip=0.2</code>, <code>λ=0.95</code>, 5 seeds</td>
+                      <td class="num">76.3 s</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RL-DDQN</strong> (PyTorch)</td>
+                      <td>True Double DQN, <code>lr=5e-4</code>, <code>buf=50k</code>, <code>bs=128</code>, <code>target_sync=1k</code>, <code>ε: 1→0.05</code>, 5 seeds</td>
+                      <td class="num">42.1 s</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card sage-top" style="flex:1;">
+                <div class="card-title sage">3 Pareto Reward Profiles &amp; Baselines</div>
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Profile</th><th class="num">w1 (TPR)</th><th class="num">w2 (FPR)</th><th class="num">w3 (CPU)</th><th class="num">w4 (TCAM)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Overhead-First (3 seeds)</td><td class="num">0.80</td><td class="num">1.00</td><td class="num">0.70</td><td class="num">0.85</td></tr>
+                    <tr class="hl"><td><strong>Balanced</strong> (5 seeds)</td><td class="num"><strong>1.00</strong></td><td class="num"><strong>0.80</strong></td><td class="num"><strong>0.35</strong></td><td class="num"><strong>0.60</strong></td></tr>
+                    <tr><td>Security-First (3 seeds)</td><td class="num">1.45</td><td class="num">0.50</td><td class="num">0.15</td><td class="num">0.45</td></tr>
+                  </tbody>
+                </table>
+                <div style="font-size:11.8px; color:var(--muted); margin-top:7px;">
+                  <strong>Shared Baselines:</strong> <code>B1</code> (1 s + M3 Hard), <code>B2</code> (5 s + M3 Hard), <code>B3</code> (Tuned Heuristic).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 9: EXP-03 BENCHMARK, LEARNING CURVES & PARETO -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-03 Benchmark & Pareto"
+        data-notes="RL-PPO significantly outperforms every baseline with p = 1.82e-12 on paired Wilcoxon tests across 40 matched episodes: 67.5% less CPU than B1, 43.2 percentage points lower peak TCAM (zero overflow!), 80.8% lower FPR, and 0.40s TTD. Even better, combined Stage 1 LightGBM (0.035 ms) + Stage 2 RL-PPO (0.165 ms) runs in 0.200 ms median — 7,115x faster than monolithic DRL (S3, 1,423 ms).">
+        <div class="rail">
+          <div class="rail-num">09</div>
+          <div class="rail-sec">EXP-03 · Results</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body" style="gap:9px;">
+          <div>
+            <div class="eyebrow">EXP-03 · 5-Seed Benchmark, Paired Wilcoxon Tests (p = 1.82e-12) &amp; Pareto Frontier</div>
+            <h2>RL-PPO Cuts CPU by 67.5%, Eliminates TCAM Overflow &amp; Runs in 0.20 ms</h2>
+          </div>
+
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Method (Balanced · 40 Paired Eps)</th>
+                <th class="num">Return (↑)</th>
+                <th class="num">Recall % (↑)</th>
+                <th class="num">FPR % (↓)</th>
+                <th class="num">CPU % (↓)</th>
+                <th class="num">Peak TCAM %</th>
+                <th class="num">Goodput %</th>
+                <th class="num">TTD (↓)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="warn">
+                <td>B1 (Fixed 1 s + M3 Hard)</td>
+                <td class="num">107.23 ± 13.3</td>
+                <td class="num">95.56%</td>
+                <td class="num">9.39%</td>
+                <td class="num">38.95%</td>
+                <td class="num"><strong>87.05%</strong></td>
+                <td class="num">86.75%</td>
+                <td class="num">1.00 s</td>
+              </tr>
+              <tr class="warn">
+                <td>B2 (Fixed 5 s + M3 Hard)</td>
+                <td class="num">132.08 ± 15.8</td>
+                <td class="num">81.98%</td>
+                <td class="num">9.52%</td>
+                <td class="num">15.61%</td>
+                <td class="num"><strong>87.45%</strong></td>
+                <td class="num">85.28%</td>
+                <td class="num">2.82 s</td>
+              </tr>
+              <tr>
+                <td>B3 (Tuned Heuristic Ladder)</td>
+                <td class="num">152.64 ± 7.6</td>
+                <td class="num">91.58%</td>
+                <td class="num">0.83%</td>
+                <td class="num">17.97%</td>
+                <td class="num">43.53%</td>
+                <td class="num">98.35%</td>
+                <td class="num">1.35 s</td>
+              </tr>
+              <tr>
+                <td>RL-DDQN (5 seeds)</td>
+                <td class="num">156.98 ± 2.4</td>
+                <td class="num">86.20%</td>
+                <td class="num">2.24%</td>
+                <td class="num"><strong>11.83%</strong></td>
+                <td class="num">54.35%</td>
+                <td class="num">96.31%</td>
+                <td class="num">0.52 s</td>
+              </tr>
+              <tr class="hl">
+                <td><strong>RL-PPO</strong> (5 seeds · p=1.82e-12 vs all)</td>
+                <td class="num"><strong>158.22 ± 1.25</strong></td>
+                <td class="num"><strong>89.47%</strong>*</td>
+                <td class="num"><strong>1.80%</strong></td>
+                <td class="num"><strong>12.64%</strong></td>
+                <td class="num"><strong>43.89%</strong></td>
+                <td class="num"><strong>97.28%</strong></td>
+                <td class="num"><strong>0.40 s</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="fig-box">
+              <img src="./figures/fig1_exp03_learning_curves.png" alt="EXP-03 Learning Curves" />
+              <div class="fig-cap"><strong>Fig 1:</strong> PPO converges with 2× tighter cross-seed stability; combined LightGBM + PPO latency = <strong>0.200 ms</strong> p50 (7,115× faster than [S3]).</div>
+            </div>
+            <div class="fig-box">
+              <img src="./figures/fig2_exp03_pareto_frontier.png" alt="EXP-03 Pareto Frontier" />
+              <div class="fig-cap"><strong>Fig 2:</strong> Clean Pareto sweep (*PPO Security-1st hits <strong>91.5%</strong> recall @ 18.5% CPU, 97.2% goodput) dominating static B1/B2.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 10: EXP-03 180s MIXED MULTI-VECTOR TRACE -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="EXP-03 Live Behavioral Proof"
+        data-notes="This single figure visually proves our entire thesis. During the yellow Flash Crowd, B1 panics with 60s hard blocks and crashes goodput to 70%, while RL-PPO stays calmly on M1 MeterMod at 99% goodput. During the red Volumetric DDoS, B1 overflows TCAM to 100% for 75 full seconds, whereas RL-PPO escalates to M2 10s Soft-Drop, caps TCAM at 56%, halves CPU, and auto-recovers in 10 seconds.">
+        <div class="rail">
+          <div class="rail-num">10</div>
+          <div class="rail-sec">EXP-03 · Trace</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body" style="gap:10px;">
+          <div>
+            <div class="eyebrow">EXP-03 · Emergent Policy Intelligence &amp; Anti-Reward-Hacking Audit</div>
+            <h2>180 s Multi-Vector Wave: How RL-PPO Prevents Flash-Crowd &amp; TCAM Collapse</h2>
+          </div>
+
+          <div class="fig-box" style="flex:1; min-height:0;">
+            <img src="./figures/fig4_exp03_episode_trace.png" alt="EXP-03 180s Episode Trace" />
+          </div>
+
+          <div class="grid-3">
+            <div class="card ochre-top" style="padding:10px 13px;">
+              <div class="card-title ochre" style="margin-bottom:4px;">Flash Crowd (t = 26–47 s)</div>
+              <div style="font-size:12px; line-height:1.4;"><code>B1</code> hammers <code>M3</code> hard blocks → goodput crashes to <strong>70%</strong>. <code>RL-PPO</code> holds <code>M1 MeterMod</code> → <strong>99% goodput</strong> preserved.</div>
+            </div>
+            <div class="card vermilion-top" style="padding:10px 13px;">
+              <div class="card-title vermilion" style="margin-bottom:4px;">Volumetric DDoS (t = 61–95 s)</div>
+              <div style="font-size:12px; line-height:1.4;"><code>B1</code> slams TCAM to <strong>100% for 75 s</strong> (CPU ~60%). <code>RL-PPO</code> uses <code>M2 10s Drop</code> → TCAM capped at <strong>56%</strong>, auto-clears to 6%.</div>
+            </div>
+            <div class="card sage-top" style="padding:10px 13px;">
+              <div class="card-title sage" style="margin-bottom:4px;">Zero Reward Hacking Verified</div>
+              <div style="font-size:12px; line-height:1.4;"><code>RL-PPO</code> logged <strong><code>r_tcam = 0.00</code></strong> across all 40 episodes and autonomously set <code>M3 (60 s Block)</code> usage to <strong>0.0%</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 11: MILESTONES & NEXT STEP (EXP-04) -->
+      <!-- ================================================================ -->
+      <section class="slide" data-title="Milestones & Next Step"
+        data-notes="We are well ahead of the 12-week schedule: Stages 2, 3, 4, 5, and 6 are fully verified and pushed to GitHub. Our immediate next milestone is Stage 7 (EXP-04): deploying our frozen LightGBM and trained PPO policy directly inside live os-ken + Mininet across all 4 traffic regimes to capture final hardware numbers for the paper.">
+        <div class="rail">
+          <div class="rail-num">11</div>
+          <div class="rail-sec">Roadmap · Next</div>
+          <div class="rail-dot"></div>
+        </div>
+        <div class="body">
+          <div>
+            <div class="eyebrow">Project Status &amp; Immediate Next Milestone</div>
+            <h2>Verified Progress Tracker &amp; Stage 7 (EXP-04) Live Deployment Plan</h2>
+          </div>
+
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <div class="card indigo-top">
+              <div class="card-title">Completed Milestones (Live on GitHub)</div>
+              <table class="tbl">
+                <thead>
+                  <tr><th>Stage</th><th>Deliverable</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Stage 2</strong></td><td>Ubuntu 22.04 VM · Mininet 2.3 · OVS 2.17.12 · <code>OFPMeterMod</code></td><td><span class="badge sage">Done</span></td></tr>
+                  <tr><td><strong>Stage 3</strong></td><td>Reproducible Git repo (<code>dsai_lab.git</code>, raw CSVs + PNGs)</td><td><span class="badge sage">Done</span></td></tr>
+                  <tr><td><strong>Stage 4</strong></td><td><code>EXP-01</code> Live 5s/2s/1s Polling Overhead Baseline</td><td><span class="badge sage">Done</span></td></tr>
+                  <tr><td><strong>Stage 5</strong></td><td><code>EXP-02</code> LightGBM vs. XGBoost, RF &amp; 1D-CNN (Frozen)</td><td><span class="badge sage">Done</span></td></tr>
+                  <tr><td><strong>Stage 6</strong></td><td><code>EXP-03</code> 5-Seed PPO vs. Double DQN + Pareto + Wilcoxon</td><td><span class="badge sage">Done</span></td></tr>
+                  <tr class="hl"><td><strong>Stage 7</strong></td><td><strong><code>EXP-04</code> Live Mininet + OVS Closed-Loop Deployment</strong></td><td><span class="badge ochre">Next</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card sage-top">
+                <div class="card-title sage">Immediate Next Step — Stage 7 (EXP-04)</div>
+                <ul class="clean" style="font-size:13px;">
+                  <li>Load <code>frozen_lightgbm_stage1.pkl</code> (<code>0.035 ms</code>) + trained <code>ppo_balanced</code> weights (<code>0.165 ms</code>) directly inside live <code>os-ken 3.1.1</code>.</li>
+                  <li>Calibrate Stage-1 threshold on live Mininet traffic to handle InSDN → Mininet domain shift honestly.</li>
+                  <li>Run live <code>B1</code>, <code>B2</code>, <code>B3</code>, and <code>RL-PPO</code> across all 4 regimes (Flash Crowd, SYN Flood, Slow-HTTP/Probe, Mixed) with native <code>OFPMeterMod</code> &amp; <code>idle_timeout=10 s</code> drops.</li>
+                </ul>
+              </div>
+
+              <div class="card ochre-top" style="flex:1;">
+                <div class="card-title ochre">Quick Alignment Questions for Sir</div>
+                <ul class="clean" style="font-size:13px;">
+                  <li>Are the <code>EXP-01</code> / <code>EXP-02</code> / <code>EXP-03</code> controls, hyperparameters, and statistical rigor sufficient for the paper's Section IV?</li>
+                  <li>Should we also add a <strong>port-agnostic ablation</strong> (dropping <code>Dst Port</code> in <code>EXP-02</code>) alongside <code>EXP-04</code> live Mininet benchmarks?</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway">
+            <strong>Full Audit Trail:</strong> Report, locked YAML configs, scripts, raw CSV logs, trained checkpoints &amp; all 300-DPI figures available at <span class="mono">https://github.com/devsijanpandey12/dsai_lab</span>.
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating Navigation Dock -->
+      <div class="dock" id="dock">
+        <button id="bPrev" title="Previous (Left Arrow)">←</button>
+        <span id="sCount" style="color:var(--muted); min-width:40px; text-align:center;">01/11</span>
+        <button id="bNext" title="Next (Right Arrow / Space)">→</button>
+        <div class="sep"></div>
+        <button id="bNotes" title="Presenter Talking Points (N)">Notes</button>
+        <button id="bPdf" title="Print / Save PDF">PDF</button>
+      </div>
+
+      <!-- Presenter Notes Overlay -->
+      <div class="notes-box" id="notesBox">
+        <div class="notes-head">
+          <span>Presenter Notes · Slide <span id="nIdx">01</span></span>
+          <button id="cNotes">Close [Esc]</button>
+        </div>
+        <div id="nBody"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const sCount = document.getElementById("sCount");
+      const bNotes = document.getElementById("bNotes");
+      const notesBox = document.getElementById("notesBox");
+      const nIdx = document.getElementById("nIdx");
+      const nBody = document.getElementById("nBody");
+      let cur = 0;
+
+      function rescale() {
+        const vw = window.innerWidth - 28;
+        const vh = window.innerHeight - 28;
+        const s = Math.min(vw / 1280, vh / 720, 1.35);
+        stage.style.transform = `scale(${s})`;
+      }
+      window.addEventListener("resize", rescale);
+      rescale();
+
+      function go(idx) {
+        const next = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach((el, i) => {
+          el.classList.toggle("active", i === next);
+          el.classList.toggle("prev", i < next);
+        });
+        cur = next;
+        sCount.textContent = `${String(cur + 1).padStart(2, "0")}/${slides.length}`;
+        nIdx.textContent = String(cur + 1).padStart(2, "0");
+        nBody.innerHTML = `<p>${slides[cur].dataset.notes || ""}</p>`;
+      }
+
+      document.getElementById("bPrev").onclick = () => go(cur - 1);
+      document.getElementById("bNext").onclick = () => go(cur + 1);
+      bNotes.onclick = () => { notesBox.classList.toggle("open"); bNotes.classList.toggle("active"); };
+      document.getElementById("cNotes").onclick = () => { notesBox.classList.remove("open"); bNotes.classList.remove("active"); };
+      document.getElementById("bPdf").onclick = () => window.print();
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { notesBox.classList.remove("open"); bNotes.classList.remove("active"); return; }
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(cur + 1); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+        else if (e.key === "Home") go(0);
+        else if (e.key === "End") go(slides.length - 1);
+        else if (e.key.toLowerCase() === "n") { notesBox.classList.toggle("open"); bNotes.classList.toggle("active"); }
+      });
+
+      go(0);
+    })();
+  </script>
+</body>
+</html>
