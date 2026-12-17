@@ -123,14 +123,15 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 ---
 
 ### Slide 08 — EXP-03 Design: Trace-Driven MDP & Locked RL Hyperparameters
-- **What is on this slide:**
-  - Left card: How our Gymnasium environment connects directly to EXP-01 and EXP-02:
-    - Calibrated directly to EXP-01's real CPU scaling (`30.8% / 33.2% / 43.9%`), goodput, and EXP-02's LightGBM detector rates.
-    - **8-D State:** `[p̂_atk, u_cpu, r_pktin, u_tcam, H_src, H_port, τ_flow, ρ_prev]` — FlowStats only update when the chosen polling stride fires (modelling real staleness!).
-    - **12 Joint Actions:** `3` polling strides (`5 s, 2 s, 1 s`) × `4` graduated mitigations (`M0 Observe`, `M1 Meter`, `M2 10 s Drop`, `M3 60 s Block`) on a uniform `1 s` tick (`γ = 0.95`, `180 s` episodes).
-    - **Reward (Eq. 2):** Rewards attack recall (`+w1·TPR`), penalizes benign false alarms (`-w2·FPR`), penalizes CPU + polling load (`-w3`), and adds a **hinge penalty above 70% TCAM** (`-w4·max(0, u_tcam - 0.70)`).
-    - **4 Traffic Regimes (40 paired episodes):** Flash Crowd, Volumetric DDoS, Slow-HTTP & Probe, and Mixed Multi-Vector Wave.
-  - Right cards: Locked `exp03_rl.yaml` hyperparameters (`64×64` MLP, `100k` steps, `5` seeds for both `RL-PPO` and true `RL-DDQN`) + the 3 Pareto weight profiles (*Overhead-First*, *Balanced*, *Security-First*) + the 3 baselines (`B1` 1 s hard-block, `B2` 5 s hard-block, `B3` tuned heuristic).
+- **What is on this slide (clean 4-block left MDP card + 2 right tables):**
+  - **Left Panel (`Trace-Driven MDP`, visually organized top-to-bottom):**
+    1. **Empirical Anchor (Blue bar):** "Anchored to EXP-01/02" simply means our fast Gymnasium simulator is calibrated to our **own real measurements** from EXP-01 (`30.8% / 33.2% / 43.9%` CPU & `79.1 Mbps` goodput) and EXP-02 (LightGBM rates), rather than made-up numbers.
+    2. **Visual `8-D State → 12 Joint Actions` Flow:**
+       - **Left box (`8-D State`):** 8 compact chips (`p̂_atk`, `u_cpu`, `r_pktin`, `u_tcam`, `H_src`, `H_port`, `τ_flow`, `ρ_prev`) — FlowStats only refresh when the chosen poll stride fires (modelling real staleness).
+       - **Right box (`12 Actions = 3 × 4`):** Pick 1 of 3 polling strides (`5 s`, `2 s`, `1 s`) AND 1 of 4 graduated mitigations (`M0 Obs`, `M1 Meter`, `M2 10s Drop`, `M3 60s Blk`) on a uniform `1 s` tick (`γ = 0.95`, `180 s` episode).
+    3. **Color-Coded Reward Box (Eq. 2):** Green `+w1·TPR` (catch attacks), Red `-w2·FPR` (avoid false alarms), Ochre `-w3·(CPU + Poll)` (save controller overhead), Blue `-w4·max(0, u_tcam - 0.70)` (prevent TCAM overflow above 70%).
+    4. **4 Evaluation Regimes Grid (40 paired episodes):** `1. Flash Crowd`, `2. Volumetric DDoS`, `3. Slow-HTTP & Port Probe`, `4. Mixed Multi-Vector Wave`.
+  - **Right Panels:** Locked `exp03_rl.yaml` hyperparameters (`64×64` MLP, `100k` steps, `5` seeds for both `RL-PPO` and true `RL-DDQN`) + the 3 Pareto weight profiles (*Overhead-First*, *Balanced*, *Security-First*) + the 3 baselines (`B1` 1 s hard-block, `B2` 5 s hard-block, `B3` tuned heuristic).
 - **What to say (~30 s):**
   > *"In EXP-03, we trained our Stage-2 RL controller in a fast Gymnasium environment grounded in our real EXP-01 CPU curves and EXP-02 detector rates. At every 1-second tick, the agent sees an 8-dimensional SDN state and picks one of 12 joint actions combining polling stride and graduated mitigation, trained over 100,000 steps across 5 random seeds for both PPO and true Double DQN, plus a 3-profile Pareto sweep against three strong baselines."*
 

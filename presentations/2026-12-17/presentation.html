@@ -983,17 +983,77 @@
             <h2>Exact MDP Anchored to EXP-01/02 &amp; Locked RL Hyperparameters</h2>
           </div>
 
-          <div class="grid-2" style="flex:1; min-height:0;">
-            <div class="card indigo-top">
-              <div class="card-title">Trace-Driven MDP (Slides 20–22)</div>
-              <ul class="clean" style="font-size:13px;">
-                <li><strong>Empirical Anchors:</strong> Calibrated directly to EXP-01 CPU scaling (<code>30.8% / 33.2% / 43.9%</code>), <code>79.1 Mbps</code> goodput, and EXP-02 LightGBM rates.</li>
-                <li><strong>8-D State <code>s_t ∈ [0,1]^8</code>:</strong> <code>[p̂_atk, u_cpu, r_pktin, u_tcam, H_src, H_port, τ_flow, ρ_prev]</code>; FlowStats refresh only when poll stride fires.</li>
-                <li><strong>12 Joint Actions:</strong> Polling <code>{5 s, 2 s, 1 s}</code> × Mitigation <code>{M0 Observe, M1 Meter, M2 10 s Drop, M3 60 s Block}</code> on uniform <code>1 s</code> tick (<code>γ = 0.95</code>, <code>180 s</code> episodes).</li>
-                <li><strong>Multi-Objective Reward (Eq. 2):</strong><br>
-                  <code>r = +w1·TPR − w2·FPR − w3·(0.5·u_cpu + 0.5·r_poll) − w4·max(0, u_tcam − 0.70)</code></li>
-                <li><strong>4 Regimes Evaluated (40 Paired Episodes):</strong> Flash Crowd, Volumetric DDoS, Slow-HTTP &amp; Probe, Mixed Multi-Vector Wave.</li>
-              </ul>
+          <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:16px; flex:1; min-height:0;">
+            <!-- Left: Clean Visual Trace-Driven MDP Architecture -->
+            <div class="card indigo-top" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:14px 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">Trace-Driven MDP (Slides 20–22)</div>
+                <span class="badge indigo" style="text-transform:none;">1 s tick · γ = 0.95 · 180 s ep</span>
+              </div>
+
+              <!-- 1. Empirical Anchor Strip -->
+              <div style="background:var(--indigo-soft); border:1px solid #C5D3EB; border-radius:5px; padding:8px 11px; font-size:12px; line-height:1.4;">
+                <strong style="color:var(--indigo);">Empirical Anchor:</strong> Calibrated directly to our own <strong>EXP-01</strong> CPU scaling (<code>30.8% / 33.2% / 43.9%</code>, <code>79.1 Mbps</code>) &amp; <strong>EXP-02</strong> LightGBM rates.
+              </div>
+
+              <!-- 2. State -> Action Visual Flow -->
+              <div style="display:grid; grid-template-columns: 1fr 22px 1fr; gap:6px; align-items:stretch;">
+                <div style="background:var(--tint); border:1px solid var(--line); border-radius:6px; padding:10px 11px;">
+                  <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--indigo); margin-bottom:6px;">8-D STATE · s_t ∈ [0,1]⁸</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                    <span class="badge indigo" style="text-transform:none;">p̂_atk</span>
+                    <span class="badge indigo" style="text-transform:none;">u_cpu</span>
+                    <span class="badge indigo" style="text-transform:none;">r_pktin</span>
+                    <span class="badge indigo" style="text-transform:none;">u_tcam</span>
+                    <span class="badge indigo" style="text-transform:none;">H_src</span>
+                    <span class="badge indigo" style="text-transform:none;">H_port</span>
+                    <span class="badge indigo" style="text-transform:none;">τ_flow</span>
+                    <span class="badge indigo" style="text-transform:none;">ρ_prev</span>
+                  </div>
+                  <div style="font-size:11px; color:var(--muted); margin-top:6px; line-height:1.3;">FlowStats refresh only when poll stride fires.</div>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; color:var(--ochre);">→</div>
+
+                <div style="background:var(--tint); border:1px solid var(--line); border-radius:6px; padding:10px 11px;">
+                  <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--sage); text-transform:uppercase; margin-bottom:6px;">12 Joint Actions (3 × 4)</div>
+                  <div style="font-size:11px; color:var(--muted); margin-bottom:3px;"><strong>Poll Stride:</strong></div>
+                  <div style="display:flex; gap:4px; margin-bottom:6px;">
+                    <span class="badge ochre" style="text-transform:none;">5 s</span>
+                    <span class="badge ochre" style="text-transform:none;">2 s</span>
+                    <span class="badge ochre" style="text-transform:none;">1 s</span>
+                  </div>
+                  <div style="font-size:11px; color:var(--muted); margin-bottom:3px;"><strong>Mitigation Tier:</strong></div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                    <span class="badge sage" style="text-transform:none;">M0 Obs</span>
+                    <span class="badge sage" style="text-transform:none;">M1 Meter</span>
+                    <span class="badge sage" style="text-transform:none;">M2 10s Drop</span>
+                    <span class="badge vermilion" style="text-transform:none;">M3 60s Blk</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Color-Coded Reward Formula -->
+              <div style="background:#FFFFFF; border:1px solid var(--line-strong); border-left:4px solid var(--ochre); border-radius:5px; padding:9px 12px;">
+                <div class="mono" style="font-size:10px; font-weight:700; color:var(--ochre); text-transform:uppercase; margin-bottom:4px;">Multi-Objective Step Reward (Eq. 2)</div>
+                <div class="mono" style="font-size:10.7px; font-weight:600; line-height:1.45; white-space:nowrap;">
+                  r = <span style="color:var(--sage);">+w1·TPR</span>
+                  <span style="color:var(--vermilion);">− w2·FPR</span>
+                  <span style="color:var(--ochre);">− w3·(0.5·u_cpu + 0.5·r_poll)</span>
+                  <span style="color:var(--indigo);">− w4·max(0, u_tcam − 0.70)</span>
+                </div>
+              </div>
+
+              <!-- 4. 4 Evaluation Regimes -->
+              <div style="border-top:1px solid var(--line); padding-top:8px;">
+                <div class="mono" style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:5px;">4 Traffic Regimes Evaluated (40 Paired Episodes)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11.8px;">
+                  <div style="background:var(--ochre-soft); color:var(--ink); padding:5px 8px; border-radius:4px;"><strong>1.</strong> Flash Crowd (Legit Surge)</div>
+                  <div style="background:var(--vermilion-soft); color:var(--ink); padding:5px 8px; border-radius:4px;"><strong>2.</strong> Volumetric DDoS Flood</div>
+                  <div style="background:var(--indigo-soft); color:var(--ink); padding:5px 8px; border-radius:4px;"><strong>3.</strong> Slow-HTTP &amp; Port Probe</div>
+                  <div style="background:var(--sage-soft); color:var(--ink); padding:5px 8px; border-radius:4px;"><strong>4.</strong> Mixed Multi-Vector Wave</div>
+                </div>
+              </div>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:12px;">
