@@ -31,7 +31,7 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
   - **Double DQN:** Off-policy value-based algorithm using a replay buffer and two Q-networks to reduce overestimation — fast to train, slightly higher seed variance here.
 - **Pareto Frontier (Slide 9, Fig 2):** Shows the trade-off curve between **higher attack recall** and **lower controller CPU** across three reward priority settings (*Overhead-First*, *Balanced*, *Security-First*). Being up-and-left on this graph means better security at lower cost.
 - **Paired Wilcoxon Signed-Rank Test (`p = 1.82e-12`):** A non-parametric statistical test comparing two methods on the *exact same* 40 traffic episodes. `p < 0.05` is statistically significant; `p = 1.82e-12` means the improvement is virtually impossible by chance.
-- **Reward Hacking:** When an RL agent finds a "lazy cheat" in the reward formula (e.g., ignoring attacks to keep CPU near 0%, or blocking everything to get 100% recall). We explicitly audit each reward term separately (`r_tcam = 0.00`, recall ~90%, goodput `97.28%`) to prove no cheating happened.
+- **Reward Hacking:** When an RL agent finds a "lazy cheat" in the reward formula (e.g., ignoring attacks to keep CPU near 0%, or blocking everything to get 100% recall). We explicitly audit each reward term separately ($r_{\text{tcam}} = 0.00$, recall ~90%, goodput `97.28%`) to prove no cheating happened.
 
 ---
 
@@ -47,8 +47,12 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 ### Slide 02 — Verified SDN Testbed & Reproducibility (Stages 2–3)
 - **What is on this slide:**
   - Top 4 KPI boxes: `132/132` 3-switch/12-host pingall (`0%` dropped), native `OFPMeterMod` verified, `4 vCPU / 5.8 GiB / 23 GB` Ubuntu 22.04.5 LTS VM, and `100% Real` YAML → CSV → PNG pipeline on GitHub.
-  - Left card: Exact software versions (`Mininet 2.3.0`, `OVS 2.17.12`, `os-ken 3.1.1`, `LightGBM 4.7.0`, `XGBoost 3.2.0`, `PyTorch 2.14.1+cpu`, `SB3 2.9.2`) + **"Real Setup Catches Fixed"** (the 3 real VM/package problems we actually caught and solved during setup: upgrading the VM from 1 vCPU/1.9G to 4 vCPU/5.8G, expanding Ubuntu's root LVM disk from 12G to 23G, and pinning `os-ken 3.1.1` because `os-ken 5.0` removed `osken-manager`).
-  - Right card: How we kept results 100% authentic (locked YAML hyperparameters first, machine-written CSVs, programmatic plots, Proposal Risk 1 retired).
+  - **Left Panel (`Verified Software Stack — 3 SDN Layers`):** Stacked visually in actual SDN plane order:
+    - *Application Plane (Ochre):* `LightGBM 4.7.0`, `XGBoost 3.2.0`, `scikit-learn 1.7.2`, `PyTorch 2.14.1+cpu`, `Gymnasium 1.4.0`, `SB3 2.9.2`.
+    - *Control Plane (Indigo):* `os-ken 3.1.1` (OpenStack's Python 3.10 drop-in fork of Ryu with identical OpenFlow 1.3 API).
+    - *Data Plane (Sage):* `Mininet 2.3.0`, `Open vSwitch 2.17.12 (OF 1.3)`, `iperf3 3.9`, `hping3`.
+    - *3 Setup Fixes Verified:* Resized VM (`1→4 vCPU`, `1.9→5.8G` RAM), expanded Ubuntu LVM disk (`12→23G`), and pinned `os-ken 3.1.1` after `5.0` dropped `osken-manager`.
+  - **Right Panel (`Authenticity & Research Hygiene Protocol`):** Clean `01 → 04` pipeline (Locked YAML Configs → Machine-Written Raw Logs → Programmatic 300-DPI Figures → Proposal Risk 1 Retired via native `OFPMeterMod`).
 - **Why it matters:** Shows Sir that everything runs on a real, reproducible SDN testbed — not hand-waved simulations — and that we fixed real environment issues (`os-ken 5.0` CLI removal, VM sizing, LVM expansion).
 - **What to say (~25 s):**
   > *"First, we built and verified our Ubuntu 22.04 SDN testbed with Mininet 2.3, OVS 2.17.12, and os-ken 3.1.1 — the Python 3.10 drop-in fork of Ryu. Two important milestones here: our 3-switch, 12-host topology passed 132 out of 132 pings cleanly, and native kernel OFPMeterMod works directly on OVS 2.17.12, which retires Risk 1 from our proposal. Every experiment below reads a locked YAML file and generates all graphs straight from raw CSV logs."*
@@ -126,12 +130,17 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 - **What is on this slide (clean 4-block left MDP card + 2 right tables):**
   - **Left Panel (`Trace-Driven MDP`, visually organized top-to-bottom):**
     1. **Empirical Anchor (Blue bar):** "Anchored to EXP-01/02" simply means our fast Gymnasium simulator is calibrated to our **own real measurements** from EXP-01 (`30.8% / 33.2% / 43.9%` CPU & `79.1 Mbps` goodput) and EXP-02 (LightGBM rates), rather than made-up numbers.
-    2. **Visual `8-D State → 12 Joint Actions` Flow:**
-       - **Left box (`8-D State`):** 8 compact chips (`p̂_atk`, `u_cpu`, `r_pktin`, `u_tcam`, `H_src`, `H_port`, `τ_flow`, `ρ_prev`) — FlowStats only refresh when the chosen poll stride fires (modelling real staleness).
-       - **Right box (`12 Actions = 3 × 4`):** Pick 1 of 3 polling strides (`5 s`, `2 s`, `1 s`) AND 1 of 4 graduated mitigations (`M0 Obs`, `M1 Meter`, `M2 10s Drop`, `M3 60s Blk`) on a uniform `1 s` tick (`γ = 0.95`, `180 s` episode).
-    3. **Color-Coded Reward Box (Eq. 2):** Green `+w1·TPR` (catch attacks), Red `-w2·FPR` (avoid false alarms), Ochre `-w3·(CPU + Poll)` (save controller overhead), Blue `-w4·max(0, u_tcam - 0.70)` (prevent TCAM overflow above 70%).
+    2. **Visual $s_t \rightarrow a_t$ Flow (`8-D State` → `12 Joint Actions`):**
+       - **Left box ($s_t \in [0, 1]^8$):** 8 normalized metrics — $\hat{p}_{\text{atk}}$ (attack score), $u_{\text{cpu}}$ (CPU), $r_{\text{pktin}}$ (Packet-In rate), $u_{\text{tcam}}$ (TCAM usage), $H_{\text{src}}$ & $H_{\text{port}}$ (source/port entropy), $\tau_{\text{flow}}$ (mean flow duration), $\rho_{\text{prev}}$ (previous poll/mitigation action). FlowStats only refresh when the chosen poll stride fires.
+       - **Right box (`12 Actions = 3 × 4`):** Pick 1 of 3 polling strides (`5 s`, `2 s`, `1 s`) AND 1 of 4 graduated mitigations (`M0 Obs`, `M1 Meter`, `M2 10s Drop`, `M3 60s Blk`) on a uniform `1 s` tick ($\gamma = 0.95$, `180 s` episode).
+    3. **Color-Coded Reward Formula (Eq. 2):**
+       $$r_t = +w_1 \cdot \text{TPR} - w_2 \cdot \text{FPR} - w_3\left(0.5\,u_{\text{cpu}} + 0.5\,r_{\text{poll}}\right) - w_4 \cdot \max\left(0,\; u_{\text{tcam}} - 0.70\right)$$
+       Green = catch attacks, Red = penalize false alarms, Ochre = save CPU & polling cost, Blue = penalize TCAM overflow above 70%.
     4. **4 Evaluation Regimes Grid (40 paired episodes):** `1. Flash Crowd`, `2. Volumetric DDoS`, `3. Slow-HTTP & Port Probe`, `4. Mixed Multi-Vector Wave`.
-  - **Right Panels:** Locked `exp03_rl.yaml` hyperparameters (`64×64` MLP, `100k` steps, `5` seeds for both `RL-PPO` and true `RL-DDQN`) + the 3 Pareto weight profiles (*Overhead-First*, *Balanced*, *Security-First*) + the 3 baselines (`B1` 1 s hard-block, `B2` 5 s hard-block, `B3` tuned heuristic).
+  - **Right Panels:** Locked `exp03_rl.yaml` hyperparameters (`64×64` MLP, `100k` steps, `5` seeds for both `RL-PPO` and true `RL-DDQN`) + the **3 Pareto Reward Profiles** (*Overhead-First*, *Balanced*, *Security-First* — weight sets $w_1 \dots w_4$ used to train RL) + the **3 Non-RL Baselines** (do *not* mix these up with the Pareto profiles!):
+    - **`B1` (Fixed 1 s + M3 Hard):** Static 1-second polling + immediate 60-second hard blocks (`M3`).
+    - **`B2` (Fixed 5 s + M3 Hard):** Static 5-second polling + immediate 60-second hard blocks (`M3`).
+    - **`B3` (Tuned Heuristic Ladder):** Hand-crafted threshold rules (`M0 → M1 → M2`, no RL).
 - **What to say (~30 s):**
   > *"In EXP-03, we trained our Stage-2 RL controller in a fast Gymnasium environment grounded in our real EXP-01 CPU curves and EXP-02 detector rates. At every 1-second tick, the agent sees an 8-dimensional SDN state and picks one of 12 joint actions combining polling stride and graduated mitigation, trained over 100,000 steps across 5 random seeds for both PPO and true Double DQN, plus a 3-profile Pareto sweep against three strong baselines."*
 
@@ -147,9 +156,13 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
     - **`RL-PPO` (5 seeds — Winner):** Highest return (**`158.22 ± 1.25`** — `2×` tighter stability than DDQN), **`12.64%` CPU** (`-67.5%` vs `B1`, `-29.7%` vs `B3`), **`43.89%` peak TCAM** (zero overflow!), **`97.28%` goodput**, **`0.40 s` TTD**, and paired Wilcoxon **`p = 1.82e-12`** against every baseline!
   - **How to read Fig 1 (Bottom Left):** Learning curve shows PPO (green) rising cleanly above `B3` (dashed) with a narrow `±1 std` band; right boxplot shows `RL-PPO` inference takes `0.165 ms` p50 (so **Stage 1 `0.035 ms` + Stage 2 `0.165 ms` = `0.200 ms` total** — `7,115×` faster than monolithic DRL paper `[S3]` at `1,423 ms`!).
   - **How to read Fig 2 (Bottom Right):** Clean Pareto frontier showing operators can tune `RL-PPO` smoothly from *Overhead-First* (`83.4%` recall @ `10.5%` CPU) → *Balanced* (`89.5%` @ `12.6%` CPU) → *Security-First* (`91.5%` @ `18.5%` CPU, `97.2%` goodput), dominating static `B1` and `B2`.
-- **Likely question from Sir & clean answer:**
+- **Likely questions from Sir & clean answers:**
   - *Sir: "Why is PPO's recall 89.47% when B1 has 95.56%?"*
-  - *You:* *"Because B1 achieves 95.56% by firing permanent 60-second hard blocks at every suspicious surge — causing 9.39% collateral FPR, 87% TCAM saturation, and 38.95% CPU. Under the Balanced profile, PPO deliberately uses gentle M1 metering during ambiguous flash crowds to preserve 97.28% goodput and cut CPU by 67.5%. And as Figure 2's Pareto sweep shows, when an operator switches to our Security-First weights, PPO immediately climbs to 91.5% recall while still preserving 97.2% goodput and half of B1's CPU."*
+    - *You:* *"Because B1 achieves 95.56% by firing permanent 60-second hard blocks at every suspicious surge — causing 9.39% collateral FPR, 87% TCAM saturation, and 38.95% CPU. Under the Balanced profile, PPO deliberately uses gentle M1 metering during ambiguous flash crowds to preserve 97.28% goodput and cut CPU by 67.5%. And under our Security-First weights, PPO climbs to 91.5% recall while still preserving 97.2% goodput and half of B1's CPU."*
+  - *Sir: "Why is RL-PPO's FPR 1.80% here when LightGBM had 0.021% on Slide 6?"*
+    - *You:* *"Slide 6 tested LightGBM on clean offline InSDN flows. Slide 9 includes aggressive flash-crowd surges that deliberately look like DDoS bursts; static B1 suffers 9.39% FPR there, and RL-PPO cuts that collateral damage by 80.8% down to 1.80%."*
+  - *Sir: "Double DQN is faster than PPO in latency and training — why choose PPO?"*
+    - *You:* *"Both DDQN (0.028 ms) and PPO (0.165 ms) sit far below the 0.50 ms Stage-2 latency budget, so speed is already solved by both. We choose PPO because it delivers higher return (158.22 vs 156.98), higher recall (89.47% vs 86.20%), zero TCAM overflow (43.89% vs 54.35%), and 2× tighter stability across seeds."*
 
 ---
 
@@ -160,7 +173,9 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
     - *Panel 2 (Controller CPU %):* `RL-PPO` cuts CPU roughly in half throughout the entire 180 seconds.
     - *Panel 3 (Switch TCAM %):* The dashed red line is the `70%` overflow hinge. During DDoS (`t = 61–95 s`), `B1` pins TCAM at **`100%` for 75 full seconds**! `RL-PPO` caps TCAM at **`56%`** and auto-clears back to `6%` within 10 seconds once the attack ends.
     - *Panel 4 (Legitimate Goodput %):* During the Flash Crowd (`t = 26–47 s`), `B1` crashes normal user goodput to **`70%`**, whereas `RL-PPO` preserves **`99%`** goodput!
-  - Bottom 3 cards summarize Flash Crowd, DDoS TCAM protection, and our anti-reward-hacking audit (`r_tcam = 0.00` across all 40 episodes; `M3` usage autonomously converged to `0.0%`).
+  - Bottom 3 cards summarize Flash Crowd, DDoS TCAM protection, and our anti-reward-hacking audit ($r_{\text{tcam}} = 0.00$ across all 40 episodes; `M3` usage autonomously converged to `0.0%`).
+- **Why does `B1`'s curve move up and down if it's a "static" baseline?**
+  - `B1` is **static in its policy** (it *never* adapts — always polling every `1 s` and firing `M3` hard blocks), NOT a flat constant number. Its CPU, TCAM, and Goodput move because the **incoming network traffic changes** over the 180 seconds (benign → Flash Crowd → Volumetric DDoS → Slow-HTTP). When the Flash Crowd hits (`t = 26–47 s`), `B1` panics with `M3` blocks so goodput drops to `70%`; when DDoS hits (`t = 61–95 s`), `B1` fills TCAM to `100%` for 75 seconds!
 - **What to say (~30 s):**
   > *"Slide 10 visually proves our entire thesis in one 180-second episode. During the yellow Flash Crowd, static B1 panics with 60-second hard blocks and crashes legitimate goodput to 70%, while RL-PPO stays on M1 rate-limiting and preserves 99% goodput. Then during the red Volumetric DDoS, B1 slams switch TCAM to 100% for 75 seconds, whereas RL-PPO escalates to M2 10-second soft-drops, caps TCAM at 56%, halves controller CPU, and auto-clears cleanly. Across all 40 episodes, PPO logged zero TCAM overflow penalty and autonomously avoided destructive 60-second blocks."*
 
@@ -189,5 +204,5 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 | **EXP-02** | **LightGBM** Test Macro-F1 / FPR / 5-Fold CV / CPU | `0.9992` / `0.021%` (`2/9,527`) / `0.9988±0.0002` / **`0.035 ms`** |
 | **EXP-02** | Random Forest CPU · 1D-CNN Benign FPR | `5.158 ms` (**FAIL** `5.2×` over) · `11.87%` (`565×` worse) |
 | **EXP-03** | **RL-PPO** Return (5 seeds) · Paired Wilcoxon vs all | **`158.22 ± 1.25`** · **`p = 1.82e-12`** |
-| **EXP-03** | **RL-PPO** CPU · Peak TCAM · Goodput · TTD | `12.64%` (`-67.5%` vs B1) · `43.89%` (`r_tcam=0`) · `97.28%` · `0.40 s` |
+| **EXP-03** | **RL-PPO** CPU · Peak TCAM · Goodput · TTD | `12.64%` (`-67.5%` vs B1) · `43.89%` ($r_{\text{tcam}} = 0$) · `97.28%` · `0.40 s` |
 | **EXP-03** | **Combined Stage 1 + Stage 2 CPU Latency** | **`0.200 ms`** p50 (`0.035 + 0.165 ms`, **`7,115×`** faster than `[S3]`) |

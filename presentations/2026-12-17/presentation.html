@@ -170,6 +170,9 @@
       letter-spacing: -0.015em;
     }
     .mono { font-family: var(--mono); }
+    .math { font-family: var(--serif); letter-spacing: 0.01em; }
+    .math i { font-style: italic; }
+    .math sub, .math sup { font-size: 0.72em; line-height: 0; font-style: normal; }
 
     /* Cards & Layout */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -522,23 +525,78 @@
           </div>
 
           <div class="grid-2" style="flex:1; min-height:0;">
-            <div class="card indigo-top">
-              <div class="card-title">Verified Software Stack</div>
-              <ul class="clean">
-                <li><strong>Data Plane:</strong> <code>Mininet 2.3.0</code> + <code>Open vSwitch 2.17.12</code> (DB Schema 8.3.0, OpenFlow 1.3) + <code>iperf3 3.9</code> + <code>hping3</code>.</li>
-                <li><strong>Control Plane:</strong> <code>os-ken 3.1.1</code> (OpenStack's maintained Python 3.10 drop-in fork of Ryu — identical OpenFlow 1.3 API).</li>
-                <li><strong>ML &amp; RL Stack:</strong> <code>LightGBM 4.7.0</code>, <code>XGBoost 3.2.0</code>, <code>scikit-learn 1.7.2</code>, <code>PyTorch 2.14.1+cpu</code>, <code>Gymnasium 1.4.0</code>, <code>SB3 2.9.2</code>.</li>
-                <li><strong>Real Setup Catches Fixed:</strong> Resized VM from 1 vCPU/1.9G → 4 vCPU/5.8G; expanded Ubuntu LVM 12G → 23G; pinned <code>os-ken 3.1.1</code> after 5.0 dropped <code>osken-manager</code>.</li>
-              </ul>
+            <!-- Left: Layered Visual SDN Software Stack -->
+            <div class="card indigo-top" style="display:flex; flex-direction:column; justify-content:space-between; gap:9px; padding:14px 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title" style="margin:0;">Verified Software Stack (3 SDN Layers)</div>
+                <span class="badge indigo">Python 3.10 · venv</span>
+              </div>
+
+              <!-- Application Plane -->
+              <div style="background:var(--ochre-soft); border:1px solid #EBD0A4; border-left:4px solid var(--ochre); border-radius:5px; padding:9px 11px;">
+                <div class="mono" style="font-size:10px; font-weight:700; color:var(--ochre); text-transform:uppercase; margin-bottom:5px;">Application Plane · ML &amp; RL Stack</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <span class="badge ochre" style="text-transform:none;">LightGBM 4.7.0</span>
+                  <span class="badge ochre" style="text-transform:none;">XGBoost 3.2.0</span>
+                  <span class="badge ochre" style="text-transform:none;">scikit-learn 1.7.2</span>
+                  <span class="badge ochre" style="text-transform:none;">PyTorch 2.14.1+cpu</span>
+                  <span class="badge ochre" style="text-transform:none;">Gymnasium 1.4.0</span>
+                  <span class="badge ochre" style="text-transform:none;">SB3 2.9.2</span>
+                </div>
+              </div>
+
+              <!-- Control Plane -->
+              <div style="background:var(--indigo-soft); border:1px solid #C5D3EB; border-left:4px solid var(--indigo); border-radius:5px; padding:9px 11px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div class="mono" style="font-size:10px; font-weight:700; color:var(--indigo); text-transform:uppercase;">Control Plane · SDN Controller</div>
+                  <span class="badge indigo" style="text-transform:none;">os-ken 3.1.1</span>
+                </div>
+                <div style="font-size:12px; color:var(--ink); margin-top:4px;">OpenStack's maintained Python 3.10 drop-in fork of Ryu (identical OpenFlow 1.3 API).</div>
+              </div>
+
+              <!-- Data Plane -->
+              <div style="background:var(--sage-soft); border:1px solid #B7DEC9; border-left:4px solid var(--sage); border-radius:5px; padding:9px 11px;">
+                <div class="mono" style="font-size:10px; font-weight:700; color:var(--sage); text-transform:uppercase; margin-bottom:5px;">Data Plane · Emulated Switches &amp; Traffic</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <span class="badge sage" style="text-transform:none;">Mininet 2.3.0</span>
+                  <span class="badge sage" style="text-transform:none;">Open vSwitch 2.17.12 (OF 1.3)</span>
+                  <span class="badge sage" style="text-transform:none;">iperf3 3.9</span>
+                  <span class="badge sage" style="text-transform:none;">hping3</span>
+                </div>
+              </div>
+
+              <!-- Compact Real Setup Fixes Strip -->
+              <div style="background:var(--tint); border:1px solid var(--line); border-radius:5px; padding:7px 10px; font-size:11.6px; color:var(--muted); line-height:1.38;">
+                <strong style="color:var(--ink);">3 Setup Fixes Verified:</strong> Resized VM (<code>1→4 vCPU</code>, <code>1.9→5.8G</code>) · Expanded LVM (<code>12→23G</code>) · Pinned <code>os-ken 3.1.1</code> (5.0 dropped <code>osken-manager</code>).
+              </div>
             </div>
-            <div class="card sage-top">
-              <div class="card-title sage">Authenticity &amp; Research Hygiene Protocol</div>
-              <ul class="clean">
-                <li><strong>Locked Configs First:</strong> Every experiment defines its exact topology, splits, hyperparameters, epochs, and seeds in <code>configs/exp0*.yaml</code>.</li>
-                <li><strong>Machine-Written Raw Logs:</strong> Scripts write raw <code>.csv</code> &amp; <code>.json</code> telemetry directly — zero hand-copied metrics.</li>
-                <li><strong>Programmatic Figures:</strong> Every 300-DPI graph in this deck is rendered directly from saved raw <code>.csv</code> files.</li>
-                <li><strong>Proposal Risk 1 Retired:</strong> Verified <code>ovs-ofctl -O OpenFlow13 add-meter</code> natively on OVS 2.17.12 — no Linux TC fallback needed for graduated tier <code>M1</code>.</li>
-              </ul>
+
+            <!-- Right: Clean 4-Step Authenticity Pipeline -->
+            <div class="card sage-top" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:14px 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-title sage" style="margin:0;">Authenticity &amp; Research Hygiene Protocol</div>
+                <span class="badge sage">Zero Fabricated Data</span>
+              </div>
+
+              <div style="display:flex; gap:11px; align-items:flex-start; background:var(--tint); border-radius:5px; padding:9px 11px;">
+                <span class="mono" style="font-size:13px; font-weight:700; color:var(--indigo); min-width:22px;">01</span>
+                <div style="font-size:12.6px; line-height:1.4;"><strong>Locked Configs First:</strong> Topology, splits, hyperparameters, epochs &amp; seeds frozen in <code>configs/exp0*.yaml</code> before running.</div>
+              </div>
+
+              <div style="display:flex; gap:11px; align-items:flex-start; background:var(--tint); border-radius:5px; padding:9px 11px;">
+                <span class="mono" style="font-size:13px; font-weight:700; color:var(--indigo); min-width:22px;">02</span>
+                <div style="font-size:12.6px; line-height:1.4;"><strong>Machine-Written Raw Logs:</strong> Scripts write raw <code>.csv</code> &amp; <code>.json</code> telemetry directly — zero manual number copying.</div>
+              </div>
+
+              <div style="display:flex; gap:11px; align-items:flex-start; background:var(--tint); border-radius:5px; padding:9px 11px;">
+                <span class="mono" style="font-size:13px; font-weight:700; color:var(--indigo); min-width:22px;">03</span>
+                <div style="font-size:12.6px; line-height:1.4;"><strong>Programmatic 300-DPI Figures:</strong> Every chart in this deck renders straight from saved raw <code>.csv</code> files.</div>
+              </div>
+
+              <div style="display:flex; gap:11px; align-items:flex-start; background:var(--sage-soft); border:1px solid #B7DEC9; border-radius:5px; padding:9px 11px;">
+                <span class="mono" style="font-size:13px; font-weight:700; color:var(--sage); min-width:22px;">04</span>
+                <div style="font-size:12.6px; line-height:1.4;"><strong>Proposal Risk 1 Retired:</strong> Verified native <code>OFPMeterMod</code> on kernel OVS 2.17.12 — no Linux TC fallback needed for tier <code>M1</code>.</div>
+              </div>
             </div>
           </div>
 
@@ -999,16 +1057,16 @@
               <!-- 2. State -> Action Visual Flow -->
               <div style="display:grid; grid-template-columns: 1fr 22px 1fr; gap:6px; align-items:stretch;">
                 <div style="background:var(--tint); border:1px solid var(--line); border-radius:6px; padding:10px 11px;">
-                  <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--indigo); margin-bottom:6px;">8-D STATE · s_t ∈ [0,1]⁸</div>
-                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
-                    <span class="badge indigo" style="text-transform:none;">p̂_atk</span>
-                    <span class="badge indigo" style="text-transform:none;">u_cpu</span>
-                    <span class="badge indigo" style="text-transform:none;">r_pktin</span>
-                    <span class="badge indigo" style="text-transform:none;">u_tcam</span>
-                    <span class="badge indigo" style="text-transform:none;">H_src</span>
-                    <span class="badge indigo" style="text-transform:none;">H_port</span>
-                    <span class="badge indigo" style="text-transform:none;">τ_flow</span>
-                    <span class="badge indigo" style="text-transform:none;">ρ_prev</span>
+                  <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--indigo); margin-bottom:6px;">8-D STATE · <span class="math" style="font-size:12.5px;"><i>s</i><sub>t</sub> ∈ [0, 1]<sup>8</sup></span></div>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>p̂</i><sub>atk</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>u</i><sub>cpu</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>r</i><sub>pktin</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>u</i><sub>tcam</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>H</i><sub>src</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>H</i><sub>port</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>τ</i><sub>flow</sub></span>
+                    <span class="badge indigo math" style="text-transform:none; font-size:12px;"><i>ρ</i><sub>prev</sub></span>
                   </div>
                   <div style="font-size:11px; color:var(--muted); margin-top:6px; line-height:1.3;">FlowStats refresh only when poll stride fires.</div>
                 </div>
@@ -1036,11 +1094,11 @@
               <!-- 3. Color-Coded Reward Formula -->
               <div style="background:#FFFFFF; border:1px solid var(--line-strong); border-left:4px solid var(--ochre); border-radius:5px; padding:9px 12px;">
                 <div class="mono" style="font-size:10px; font-weight:700; color:var(--ochre); text-transform:uppercase; margin-bottom:4px;">Multi-Objective Step Reward (Eq. 2)</div>
-                <div class="mono" style="font-size:10.7px; font-weight:600; line-height:1.45; white-space:nowrap;">
-                  r = <span style="color:var(--sage);">+w1·TPR</span>
-                  <span style="color:var(--vermilion);">− w2·FPR</span>
-                  <span style="color:var(--ochre);">− w3·(0.5·u_cpu + 0.5·r_poll)</span>
-                  <span style="color:var(--indigo);">− w4·max(0, u_tcam − 0.70)</span>
+                <div class="math" style="font-size:13.8px; font-weight:600; line-height:1.4; white-space:nowrap;">
+                  <i>r</i><sub>t</sub> = <span style="color:var(--sage);">+<i>w</i><sub>1</sub>·TPR</span>
+                  <span style="color:var(--vermilion);">− <i>w</i><sub>2</sub>·FPR</span>
+                  <span style="color:var(--ochre);">− <i>w</i><sub>3</sub>(0.5 <i>u</i><sub>cpu</sub> + 0.5 <i>r</i><sub>poll</sub>)</span>
+                  <span style="color:var(--indigo);">− <i>w</i><sub>4</sub>·max(0, <i>u</i><sub>tcam</sub> − 0.70)</span>
                 </div>
               </div>
 
@@ -1082,7 +1140,7 @@
                 <div class="card-title sage">3 Pareto Reward Profiles &amp; Baselines</div>
                 <table class="tbl">
                   <thead>
-                    <tr><th>Profile</th><th class="num">w1 (TPR)</th><th class="num">w2 (FPR)</th><th class="num">w3 (CPU)</th><th class="num">w4 (TCAM)</th></tr>
+                    <tr><th>Profile</th><th class="num" style="text-transform:none;"><span class="math" style="font-size:12px;"><i>w</i><sub>1</sub></span> (TPR)</th><th class="num" style="text-transform:none;"><span class="math" style="font-size:12px;"><i>w</i><sub>2</sub></span> (FPR)</th><th class="num" style="text-transform:none;"><span class="math" style="font-size:12px;"><i>w</i><sub>3</sub></span> (CPU)</th><th class="num" style="text-transform:none;"><span class="math" style="font-size:12px;"><i>w</i><sub>4</sub></span> (TCAM)</th></tr>
                   </thead>
                   <tbody>
                     <tr><td>Overhead-First (3 seeds)</td><td class="num">0.80</td><td class="num">1.00</td><td class="num">0.70</td><td class="num">0.85</td></tr>
@@ -1226,7 +1284,7 @@
             </div>
             <div class="card sage-top" style="padding:10px 13px;">
               <div class="card-title sage" style="margin-bottom:4px;">Zero Reward Hacking Verified</div>
-              <div style="font-size:12px; line-height:1.4;"><code>RL-PPO</code> logged <strong><code>r_tcam = 0.00</code></strong> across all 40 episodes and autonomously set <code>M3 (60 s Block)</code> usage to <strong>0.0%</strong>.</div>
+              <div style="font-size:12px; line-height:1.4;"><code>RL-PPO</code> logged <strong><span class="math" style="font-size:13.5px; color:var(--sage);"><i>r</i><sub>tcam</sub> = 0.00</span></strong> across all 40 episodes and autonomously set <code>M3 (60 s Block)</code> usage to <strong>0.0%</strong>.</div>
             </div>
           </div>
         </div>
