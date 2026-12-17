@@ -15,11 +15,13 @@
     ├── configs/                        # Locked YAML hyperparameter & testbed configs per experiment
     ├── src/
     │   ├── sdn/                        # 3-switch Mininet tree topology, OpenFlow 1.3 controllers & analysis scripts
-    │   └── ids/                        # Stage-1 OpenFlow-native InSDN benchmark & LightGBM freezing pipeline
+    │   ├── ids/                        # Stage-1 OpenFlow-native InSDN benchmark & LightGBM freezing pipeline
+    │   └── rl/                         # Stage-2 trace-driven Gymnasium MDP, PPO & true Double DQN benchmarks
     └── results/
         ├── stage2/                     # OpenFlow 1.3 handshake & switch verification logs
         ├── exp01/                      # EXP-01 live Mininet static polling CSVs, iperf3 logs & 300-DPI figures
-        └── exp02/                      # EXP-02 InSDN competitor CSVs, data audit, frozen LightGBM & 300-DPI figures
+        ├── exp02/                      # EXP-02 InSDN competitor CSVs, data audit, frozen LightGBM & 300-DPI figures
+        └── exp03/                      # EXP-03 5-seed PPO vs Double DQN CSVs, Pareto/Wilcoxon logs, models & 300-DPI figures
 ```
 
 ---

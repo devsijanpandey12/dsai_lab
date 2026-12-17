@@ -1,0 +1,79 @@
+# EXP-03: Phase-A Trace-Driven Gymnasium RL Training (PPO vs. Double DQN)
+# Locked MDP, reward profiles, and RL hyperparameters matching presentation.pdf Slides 20-27
+
+experiment_id: EXP-03
+title: "Phase-A Trace-Driven SDN-RL Control Optimization (PPO vs. Double DQN)"
+
+mdp:
+  state_dim: 8          # [p_atk, u_cpu, r_pktin, u_tcam, H_src, H_port, tau_flow, rho_prev]
+  action_dim: 12        # 3 polling strides {5s, 2s, 1s} x 4 mitigation tiers {M0, M1, M2, M3}
+  poll_strides: [5, 2, 1]
+  mitigation_tiers: ["M0_Observe", "M1_MeterMod", "M2_SoftDrop10s", "M3_HardBlock60s"]
+  tick_sec: 1.0
+  episode_steps: 180
+  gamma: 0.95
+  tcam_hinge_threshold: 0.70
+  tcam_capacity: 1000
+
+regimes:
+  - "benign_flash_crowd"
+  - "volumetric_ddos"
+  - "slow_http_probe"
+  - "mixed_multi_vector"
+
+reward_profiles:
+  balanced:
+    w1_tpr: 1.00
+    w2_fpr: 0.80
+    w3_ctrl: 0.35
+    w4_tcam: 0.60
+  security_first:
+    w1_tpr: 1.45
+    w2_fpr: 0.50
+    w3_ctrl: 0.15
+    w4_tcam: 0.45
+  overhead_first:
+    w1_tpr: 0.80
+    w2_fpr: 1.00
+    w3_ctrl: 0.70
+    w4_tcam: 0.85
+
+training:
+  seeds: [42, 43, 44, 45, 46]
+  pareto_seeds: [42, 43, 44]
+  total_timesteps: 100000
+  eval_interval_steps: 5000
+  eval_episodes_per_regime: 10
+  policy_hidden_dims: [64, 64]
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 128
+  n_epochs: 10
+  clip_range: 0.2
+  gae_lambda: 0.95
+  ent_coef: 0.01
+
+double_dqn:
+  learning_rate: 0.0005
+  buffer_size: 50000
+  batch_size: 128
+  learning_starts: 2000
+  train_freq: 4
+  target_update_steps: 1000
+  eps_start: 1.0
+  eps_end: 0.05
+  eps_decay_steps: 50000
+
+latency_benchmark:
+  warmup_calls: 100
+  timed_single_step_calls: 1000
+  rl_budget_ms: 0.5
+
+hypothesis:
+  rationale: >
+    Both PPO and Double DQN should learn to relax polling to 5 s + M0 during calm periods,
+    use M1 (OFPMeterMod) during ambiguous flash crowds, and escalate to 1 s + M2 (10 s Soft-Drop)
+    during confirmed floods while keeping TCAM below the 0.70 hinge — outperforming B1 (1 s Hard-Block)
+    on CPU/TCAM/Goodput, B2 (5 s Hard-Block) on TTD/FPR, and B3 (Heuristic) on multi-objective return.

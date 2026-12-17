@@ -1,0 +1,74 @@
+=== EXP-03: Phase-A Trace-Driven RL (PPO vs. Double DQN, 5 Seeds) ===
+Empirical anchors loaded: {'cpu_benign_5s': 0.002941176470588235, 'cpu_benign_2s': 0.005294117647058823, 'cpu_benign_1s': 0.004705882352941176, 'cpu_flood_5s': 0.3080869565217391, 'cpu_flood_2s': 0.33160869565217405, 'cpu_flood_1s': 0.43882608695652164, 'lgbm_tpr': 0.999031992643144, 'lgbm_fpr': 0.0002099296735593, 'baseline_goodput_mbps': 79.12007424999172}
+
+--- Seed 42: Training PPO (100k steps) ---
+  [PPO s=42] 73.6s | Ret=158.8 | Rec=89.3% | FPR=1.65% | CPU=12.3% | PeakTCAM=43.4%
+--- Seed 42: Training Double DQN (100k steps) ---
+  [DDQN s=42] 38.1s | Ret=157.3 | Rec=91.3% | FPR=2.56% | CPU=13.2% | PeakTCAM=71.7%
+
+--- Seed 43: Training PPO (100k steps) ---
+  [PPO s=43] 71.8s | Ret=158.9 | Rec=90.8% | FPR=1.66% | CPU=12.8% | PeakTCAM=43.4%
+--- Seed 43: Training Double DQN (100k steps) ---
+  [DDQN s=43] 38.7s | Ret=159.5 | Rec=86.2% | FPR=0.94% | CPU=11.4% | PeakTCAM=44.1%
+
+--- Seed 44: Training PPO (100k steps) ---
+  [PPO s=44] 80.4s | Ret=158.7 | Rec=89.4% | FPR=1.71% | CPU=12.4% | PeakTCAM=43.7%
+--- Seed 44: Training Double DQN (100k steps) ---
+  [DDQN s=44] 43.9s | Ret=152.9 | Rec=86.0% | FPR=4.81% | CPU=11.8% | PeakTCAM=51.8%
+
+--- Seed 45: Training PPO (100k steps) ---
+  [PPO s=45] 77.3s | Ret=158.9 | Rec=90.0% | FPR=1.65% | CPU=12.5% | PeakTCAM=43.4%
+--- Seed 45: Training Double DQN (100k steps) ---
+  [DDQN s=45] 44.5s | Ret=156.2 | Rec=82.3% | FPR=1.24% | CPU=12.1% | PeakTCAM=60.2%
+
+--- Seed 46: Training PPO (100k steps) ---
+  [PPO s=46] 78.2s | Ret=155.7 | Rec=87.9% | FPR=2.33% | CPU=13.2% | PeakTCAM=45.6%
+--- Seed 46: Training Double DQN (100k steps) ---
+  [DDQN s=46] 45.6s | Ret=159.0 | Rec=85.2% | FPR=1.67% | CPU=10.6% | PeakTCAM=43.9%
+
+--- Running Pareto Profile Sweeps (Overhead-First & Security-First) ---
+  [Pareto overhead_first | RL-PPO] Rec=83.4% | CPU=10.5% | FPR=1.49% | Goodput=96.8%
+  [Pareto overhead_first | RL-DDQN] Rec=83.1% | CPU=11.9% | FPR=1.38% | Goodput=96.8%
+  [Pareto security_first | RL-PPO] Rec=91.5% | CPU=18.5% | FPR=2.18% | Goodput=97.2%
+  [Pareto security_first | RL-DDQN] Rec=93.9% | CPU=23.1% | FPR=5.87% | Goodput=92.1%
+
+--- Generating 4 Publication-Grade 300-DPI Figures ---
+
+=== EXP-03 COMPLETE — BALANCED BENCHMARK SUMMARY ===
+        method  return_mean  recall_pct_mean  fpr_pct_mean  cpu_pct_mean  peak_tcam_pct_mean  goodput_pct_mean  ttd_sec_mean
+  B1 (1s Hard)   107.227977        95.560403      9.393697     38.945868             87.0475         86.750780      1.000000
+  B2 (5s Hard)   132.076442        81.978196      9.519013     15.610468             87.4450         85.277050      2.816667
+B3 (Heuristic)   152.636781        91.577412      0.828806     17.966711             43.5325         98.347828      1.350000
+       RL-DDQN   156.981550        86.196106      2.243277     11.828195             54.3505         96.305929      0.523333
+        RL-PPO   158.218124        89.470984      1.801775     12.642413             43.8945         97.283218      0.396667
+
+=== STAGE-2 POLICY CPU LATENCY (ms) ===
+{
+  "RL-PPO": {
+    "mean_ms": 0.19549123796605272,
+    "p50_ms": 0.16487050015712157,
+    "p95_ms": 0.359842499983642,
+    "p99_ms": 0.559186550326558
+  },
+  "RL-DDQN": {
+    "mean_ms": 0.033197891016243375,
+    "p50_ms": 0.027882500035047997,
+    "p95_ms": 0.051344149778742514,
+    "p99_ms": 0.10906597890425469
+  }
+}
+
+=== KEY WILCOXON TESTS (RL-PPO vs B1/B2/B3 on Return & CPU) ===
+rl_method       baseline         metric    rl_mean  base_mean      delta  wilcoxon_stat      p_value  significant_001
+   RL-PPO   B1 (1s Hard) episode_return 158.218124 107.227977  50.990146            0.0 1.818989e-12             True
+   RL-PPO   B1 (1s Hard)   mean_cpu_pct  12.642413  38.945868 -26.303455            0.0 1.818989e-12             True
+   RL-PPO   B1 (1s Hard)  peak_tcam_pct  43.894500  87.047500 -43.153000            0.0 3.559304e-08             True
+   RL-PPO   B1 (1s Hard)     benign_fpr   0.018018   0.093937  -0.075919            0.0 1.818989e-12             True
+   RL-PPO   B2 (5s Hard) episode_return 158.218124 132.076442  26.141682            0.0 1.818989e-12             True
+   RL-PPO   B2 (5s Hard)   mean_cpu_pct  12.642413  15.610468  -2.968055            0.0 1.818989e-12             True
+   RL-PPO   B2 (5s Hard)  peak_tcam_pct  43.894500  87.445000 -43.550500            0.0 3.559304e-08             True
+   RL-PPO   B2 (5s Hard)     benign_fpr   0.018018   0.095190  -0.077172            0.0 1.818989e-12             True
+   RL-PPO B3 (Heuristic) episode_return 158.218124 152.636781   5.581343            0.0 1.818989e-12             True
+   RL-PPO B3 (Heuristic)   mean_cpu_pct  12.642413  17.966711  -5.324298            0.0 1.818989e-12             True
+   RL-PPO B3 (Heuristic)  peak_tcam_pct  43.894500  43.532500   0.362000           13.5 5.771642e-04             True
+   RL-PPO B3 (Heuristic)     benign_fpr   0.018018   0.008288   0.009730            0.0 1.818989e-12             True
