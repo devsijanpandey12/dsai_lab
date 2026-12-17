@@ -74,7 +74,7 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
     - *Top panel (CPU %):* Red line (`1 s` poll) shoots up to `62.4%` during the red-shaded flood window (`20–45 s`), clearly higher than orange (`2 s`) and green (`5 s`).
     - *Middle panel (Active TCAM on max switch):* Notice how the green (`5 s`) line stays completely flat in wide 5-second staircases — proving it is **blind/stale** during fast flood changes and recovery.
     - *Bottom panel (Legitimate Goodput):* Under `1 s` polling (red), legitimate `iperf3` throughput dips sharply down to `55–60 Mbps` during peak flood load.
-  - **How to read Fig 2 (Right, 3 bar charts):** Clean monotonic staircase from `5 s → 2 s → 1 s` in FlowStats rows parsed, phase CPU, and overall episode CPU (`66 → 165 → 324` replies).
+  - **How to read Fig 2 (Right, 3 bar charts):** Clean **monotonic** (strictly increasing step-by-step, *not* "monolithic") staircase from `5 s → 2 s → 1 s` in FlowStats rows parsed, phase CPU (Benign vs. Flood separated), and overall 60 s episode mean CPU (`66 → 165 → 324` switch-to-controller replies).
 - **What to say (~30 s):**
   > *"Here are the live measurements from Mininet. Moving from 5-second to 1-second polling forces the controller to parse 4.92 times more FlowStats entries and raises flood-phase CPU by 42.4%, peaking at 62.4% while dipping legitimate goodput to 55–60 Mbps. Conversely, in the middle panel of Figure 1, 5-second polling stays flat and blind for full five-second blocks. Neither fixed extreme works — directly motivating adaptive RL polling."*
 
@@ -84,7 +84,10 @@ Your 11 slides tell one simple, logical story in **3 experiments**:
 - **What is on this slide:**
   - Top 4 KPIs: InSDN cleaned from `343,889` raw rows down to `201,249` unique flows (`142,431` exact duplicates removed), `12` strict OpenFlow-native features (no IP/Timestamp/DPI), `70/15/15` stratified split + 5-fold CV, and `< 1.0 ms` CPU inference budget.
   - Main table: Exact locked hyperparameters, rounds/epochs, and 4-vCPU training times for all 4 competitors (`LightGBM`, `XGBoost`, `Random Forest`, and `Compact 1D-CNN` trained for `25` epochs).
-  - Bottom callouts: Real upstream InSDN cleaning catches — fixing a trailing space typo (`'DDoS '` in `OVS.csv`) and excluding `209` DPI-only rows (`Web-Attack`, `U2R`) that OpenFlow counters cannot see.
+  - Bottom callouts: Real upstream InSDN cleaning catches — fixing a trailing space typo (`'DDoS '` in `OVS.csv`) and excluding `209` DPI-only rows (`Web-Attack`, `U2R`) that OpenFlow counters cannot see — followed by the **12 OpenFlow-Native Features** strip listed explicitly at the bottom of the slide:
+    - *Header & Timing (Blue):* **1. `Dst Port`** (target service port, e.g., 80/443), **2. `Protocol`** (TCP/UDP/ICMP), **3. `Flow Duration`** (how long the flow lasted).
+    - *Packet & Byte Counters (Green):* **4. `Tot Fwd Pkts`**, **5. `Tot Bwd Pkts`** (packets forward vs. backward), **6. `TotLen Fwd Pkts`**, **7. `TotLen Bwd Pkts`** (total bytes forward vs. backward).
+    - *Derived Rates & Size (Ochre):* **8. `Flow Byts/s`**, **9. `Flow Pkts/s`**, **10. `Fwd Pkts/s`**, **11. `Bwd Pkts/s`** (traffic speed counters), **12. `Pkt Size Avg`** (average packet bytes — tiny ~64 B during SYN floods).
 - **Why it matters:** Directly answers Sir's question *"Don't just pick LightGBM — compare it fairly against strong competitors with locked hyperparameters and clean, leak-free data."*
 - **What to say (~25 s):**
   > *"Next, in EXP-02, we tested whether LightGBM really beats strong competitors on InSDN. For strict scientific hygiene, we fixed an upstream trailing-space label bug, excluded 209 DPI-only rows, dropped all IP and timestamp identifiers, restricted all models to the exact 12 features observable via OpenFlow FlowStats, and removed 142,431 exact duplicates so no duplicate could leak across train and test. All four models were trained with locked hyperparameters and timed on CPU against our 1-millisecond SDN budget."*
